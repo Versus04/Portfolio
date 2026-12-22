@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shubham Kumar Bind · backend developer</title>
+<meta name="description" content="Backend developer. Go, C++, PostgreSQL and AWS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink: #17142b;
+  --ink-soft: #4d4867;
+  --paper: #fbf6ec;
+  --line: #e3d9c6;
+  --lime: #c8f060;
+  --pixel: 'Pixelify Sans', ui-monospace, monospace;
+  --sans: 'Space Grotesk', system-ui, sans-serif;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--sans);
+  color: var(--ink);
+  background: linear-gradient(#2b2457, #7a5c9e 45%, #f3a683 80%, #ffd9a0) fixed #2b2457;
+  overflow-x: hidden;
+}
+#world { position: fixed; top: 0; left: 0; width: 100%; height: 100lvh; z-index: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+
+#bubble {
+  position: fixed; top: 0; left: 0; z-index: 0; pointer-events: none; opacity: 0;
+  font: 500 16px var(--pixel); white-space: nowrap; padding: 6px 12px;
+  background: var(--paper); border: 2px solid var(--ink); border-radius: 10px;
+}
+#progress {
+  position: fixed; top: 0; left: 0; z-index: 25; height: 5px; width: 100%;
+  background: var(--lime); transform-origin: left; transform: scaleX(0);
+}
+.card.hidden { opacity: 0; transform: translateY(28px); }
+.card { transition: opacity .45s, transform .45s; }
+#loader {
+  position: fixed; inset: 0; z-index: 30; display: grid; place-items: center;
+  background: #2b2457; color: var(--paper); font: 500 24px var(--pixel);
+  transition: opacity .5s, visibility .5s;
+}
+#loader.done { opacity: 0; visibility: hidden; }
+
+nav {
+  position: fixed; z-index: 20; top: 14px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 4px; padding: 6px; white-space: nowrap;
+  background: var(--paper); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 0 4px 0 var(--ink);
+}
+nav a { font: 500 16px var(--pixel); text-decoration: none; padding: 6px 12px; border-radius: 7px; }
+nav a:hover, nav a.on { background: var(--lime); }
+
+main { position: relative; z-index: 1; }
+section { min-height: 100vh; display: flex; align-items: center; padding: 96px 6vw; }
+.card {
+  width: min(460px, 100%); background: var(--paper); border: 2px solid var(--ink);
+  border-radius: 16px; box-shadow: 0 8px 0 var(--ink); padding: 28px;
+}
+.kicker { font: 500 16px var(--pixel); color: var(--ink-soft); margin-bottom: 8px; }
+h1, h2 { font-family: var(--pixel); font-weight: 700; line-height: 1.02; }
+h1 { font-size: clamp(40px, 6vw, 68px); margin-bottom: 14px; }
+h2 { font-size: clamp(32px, 4vw, 44px); margin-bottom: 12px; }
+p { line-height: 1.6; color: var(--ink-soft); }
+.stat { display: flex; align-items: baseline; gap: 10px; margin: 16px 0; padding: 10px 0; border-block: 2px dashed var(--line); }
+.stat b { font: 700 34px var(--pixel); }
+.stat span { color: var(--ink-soft); font-size: 14px; }
+ul.tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.tags li { font-size: 13px; padding: 4px 10px; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; }
+.btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.btn {
+  font: 500 17px var(--pixel); color: var(--ink); text-decoration: none; cursor: pointer;
+  padding: 10px 18px; background: #fff; border: 2px solid var(--ink); border-radius: 10px; box-shadow: 0 4px 0 var(--ink);
+}
+.btn.primary { background: var(--lime); }
+.btn:active { transform: translateY(4px); box-shadow: none; }
+h3 { font: 500 17px var(--pixel); margin-top: 16px; }
+h3 + ul.tags { margin-top: 6px; }
+footer { font-size: 13px; color: var(--ink-soft); margin-top: 22px; }
+
+@media (max-width: 760px) {
+  section { align-items: flex-end; padding: 46vh 14px 28px; }
+  .card { padding: 22px; margin-inline: auto; }
+  nav a { font-size: 14px; padding: 5px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .card { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<div id="loader" role="status">loading world…</div>
+<canvas id="world" aria-hidden="true"></canvas>
+<div id="bubble" aria-hidden="true">hi!</div>
+
+<div id="progress" aria-hidden="true"></div>
+
+<nav aria-label="Sections">
+  <a href="#home">home</a>
+  <a href="#grabpic">work</a>
+  <a href="#skills">skills</a>
+  <a href="#contact">contact</a>
+</nav>
+
+<main>
+  <section id="home">
+    <div class="card">
+      <p class="kicker">backend software developer</p>
+      <h1>hey, i'm Shubham.</h1>
+      <p>I build the parts of software most people never see: the databases, the APIs and the infrastructure that keeps everything running.</p>
+      <div class="btns">
+        <a class="btn primary" href="#grabpic">see my work</a>
+        <a class="btn" href="mailto:shubhambind2004@gmail.com">email me</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="grabpic">
+    <article class="card">
+      <p class="kicker">01 · Apr 2026</p>
+      <h2>GrabPic</h2>
+      <p>A live AI face recognition platform. Upload many images, then match faces in real time using AWS Rekognition and S3.</p>
+      <div class="stat"><b>100+</b><span>real images handled on day one</span></div>
+      <ul class="tags"><li>Go</li><li>AWS Rekognition</li><li>Amazon S3</li><li>REST API</li></ul>
+    </article>
+  </section>
+
+  <section id="skillswap">
+    <article class="card">
+      <p class="kicker">02 · Feb 2026 to now</p>
+      <h2>SkillSwap</h2>
+      <p>A Go REST backend with separate auth, profile, swipe and match services, JWT refresh token rotation, and an optional Android client.</p>
+      <div class="stat"><b>~40%</b><span>lower latency through PostgreSQL indexing</span></div>
+      <ul class="tags"><li>Go</li><li>PostgreSQL</li><li>Docker</li><li>CI/CD</li><li>Kotlin</li></ul>
+    </article>
+  </section>
+
+  <section id="sentineldb">
+    <article class="card">
+      <p class="kicker">03 · Jan to Mar 2025</p>
+      <h2>SentinelDB</h2>
+      <p>A concurrent key-value store written from scratch: WAL durability, LSM-tree storage with compaction, snapshot recovery and 100 parallel clients.</p>
+      <div class="stat"><b>~9,100</b><span>GET operations per second under load</span></div>
+      <ul class="tags"><li>C++17</li><li>LSM Tree</li><li>TCP Sockets</li><li>Concurrency</li></ul>
+    </article>
+  </section>
+
+  <section id="splitshare">
+    <article class="card">
+      <p class="kicker">04 · Aug to Oct 2024</p>
+      <h2>SplitShare</h2>
+      <p>A serverless backend for real-time shared expenses, with a graph algorithm that simplifies who owes whom.</p>
+      <div class="stat"><b>~60%</b><span>fewer settlement transactions</span></div>
+      <ul class="tags"><li>AWS AppSync</li><li>DynamoDB</li><li>Lambda</li><li>Kotlin</li></ul>
+    </article>
+  </section>
+
+  <section id="skills">
+    <div class="card">
+      <h2>what i use</h2>
+      <h3>languages</h3>
+      <ul class="tags"><li>Go</li><li>Python</li><li>C++17</li><li>SQL</li><li>Kotlin</li><li>Java</li></ul>
+      <h3>backend</h3>
+      <ul class="tags"><li>REST API design</li><li>JWT auth</li><li>Microservices</li><li>Concurrency</li><li>Testing</li></ul>
+      <h3>databases</h3>
+      <ul class="tags"><li>PostgreSQL</li><li>MySQL</li><li>DynamoDB</li><li>Firestore</li><li>SQLite</li></ul>
+      <h3>cloud and devops</h3>
+      <ul class="tags"><li>Lambda</li><li>S3</li><li>API Gateway</li><li>Cognito</li><li>Docker</li><li>Linux</li></ul>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="card">
+      <h2>building something? say hi.</h2>
+      <p>Drop me an email and tell me what you're working on.</p>
+      <div class="btns">
+        <a class="btn primary" href="mailto:shubhambind2004@gmail.com">email me</a>
+        <button class="btn" id="copy" type="button">copy email</button>
+        <a class="btn" href="https://github.com/Versus04" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn" href="https://www.linkedin.com/in/shubham-bind-607404248" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+      <footer>© 2026 Shubham Kumar Bind · <a href="#home">back to top</a></footer>
+    </div>
+  </section>
+</main>
+
+<script>
+  // Page basics live outside the 3D module, so they work even if it fails to load.
+  const loader = document.getElementById('loader');
+  setTimeout(() => loader.classList.add('done'), 4000);
+
+  const copy = document.getElementById('copy');
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText('shubhambind2004@gmail.com');
+      copy.textContent = 'copied!';
+    } catch {
+      copy.textContent = 'shubhambind2004@gmail.com';
+    }
+  });
+
+  const links = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      const id = ['skillswap', 'sentineldb', 'splitshare'].includes(e.target.id) ? 'grabpic' : e.target.id;
+      links.forEach(a => a.classList.toggle('on', a.hash === '#' + id));
+    }
+  }, { rootMargin: '-50% 0px -50% 0px' });
+  document.querySelectorAll('section').forEach(s => spy.observe(s));
+
+  // cards slide in the first time they come into view
+  const reveal = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      e.target.classList.remove('hidden');
+      reveal.unobserve(e.target);
+    }
+  });
+  document.querySelectorAll('.card').forEach(c => { c.classList.add('hidden'); reveal.observe(c); });
+
+  const progress = document.getElementById('progress');
+  const track = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    progress.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  };
+  addEventListener('scroll', track, { passive: true });
+  track();
+</script>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const canvas = document.getElementById('world');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 500);
+scene.add(new THREE.HemisphereLight(0xd9ccff, 0x6b4a3a, 1.6));
+const sun = new THREE.DirectionalLight(0xffd2a1, 2.2);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14 });
+scene.add(sun, sun.target);
+
+/* ---------- building blocks ---------- */
+const cube = new THREE.BoxGeometry(1, 1, 1);
+const mats = new Map();
+function mat(color, glow) {
+  const key = color + (glow ? 'g' : '');
+  if (!mats.has(key)) {
+    mats.set(key, new THREE.MeshLambertMaterial({ color, emissive: glow ? color : 0x000000 }));
+  }
+  return mats.get(key);
+}
+function mesh(parent, geometry, color, x, y, z, glow) {
+  const m = new THREE.Mesh(geometry, mat(color, glow));
+  m.position.set(x, y, z);
+  m.castShadow = !glow;
+  m.receiveShadow = !glow;
+  parent.add(m);
+  return m;
+}
+function box(parent, color, x, y, z, w, h, d, glow) {
+  const m = mesh(parent, cube, color, x, y, z, glow);
+  m.scale.set(w, h, d);
+  return m;
+}
+
+const spinners = [];
+const floaters = [];
+
+function island(x, y, z) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  box(g, 0x8fbf4a, 0, -0.25, 0, 8, 0.5, 8);
+  box(g, 0x9a6a48, 0, -1.1, 0, 7.4, 1.2, 7.4);
+  box(g, 0x7d5340, 0, -2.2, 0, 5.4, 1, 5.4);
+  box(g, 0x654234, 0, -3.1, 0, 3.2, 0.8, 3.2);
+  box(g, 0x523529, 0.3, -3.9, -0.2, 1.4, 0.8, 1.4);
+  scene.add(g);
+  floaters.push({ obj: g, y, phase: floaters.length * 1.7 });
+  return g;
+}
+function tree(g, x, z, s = 1) {
+  box(g, 0x7a4f35, x, 0.5 * s, z, 0.3 * s, s, 0.3 * s);
+  box(g, 0x4f9a55, x, 1.35 * s, z, 1.3 * s, 0.8 * s, 1.3 * s);
+  box(g, 0x66b35f, x, 2 * s, z, 0.8 * s, 0.6 * s, 0.8 * s);
+}
+
+/* ---------- one island per section ---------- */
+
+// home: a cottage with a desk lamp glow
+const home = island(0, 0, 0);
+box(home, 0xf1e3c8, -0.6, 1.1, -0.8, 3.2, 2.2, 2.6);
+box(home, 0xc9574f, -0.6, 2.45, -0.8, 3.7, 0.5, 3.1);
+box(home, 0xc9574f, -0.6, 2.9, -0.8, 2.6, 0.5, 2.2);
+box(home, 0xc9574f, -0.6, 3.35, -0.8, 1.4, 0.5, 1.3);
+box(home, 0x5a3a2c, -1.2, 0.7, 0.52, 0.7, 1.4, 0.1);
+box(home, 0xffe08a, 0.2, 1.3, 0.52, 0.8, 0.7, 0.1, true);
+box(home, 0x3d3a55, 2.2, 0.55, 1.4, 1.4, 0.15, 0.8);
+box(home, 0x3d3a55, 2.2, 0.25, 1.4, 0.15, 0.5, 0.15);
+box(home, 0xc8f060, 2.2, 1.05, 1.2, 0.9, 0.65, 0.1, true);
+tree(home, -3, 1.8);
+tree(home, 2.8, -2.6, 1.3);
+
+// GrabPic: a giant camera watching a wall of photos
+const grab = island(18, 3, -12);
+box(grab, 0x3d3a55, -0.8, 1.5, 0, 3.4, 2.2, 1.6);
+box(grab, 0x57537a, -1.7, 2.85, 0, 1.1, 0.5, 1);
+const lens = mesh(grab, new THREE.CylinderGeometry(0.85, 0.85, 0.7, 20), 0x23213a, -0.6, 1.5, 1.1);
+lens.rotation.x = Math.PI / 2;
+const glass = mesh(grab, new THREE.CylinderGeometry(0.5, 0.5, 0.1, 20), 0x7fd6ff, -0.6, 1.5, 1.5, true);
+glass.rotation.x = Math.PI / 2;
+box(grab, 0x3d3a55, -0.8, 0.2, 0, 0.4, 0.4, 0.4);
+[0xf3a683, 0x8cc8f5, 0xf7d774, 0xd59bf0].forEach((c, i) => {
+  const x = 2.3 + (i % 2) * 0.2, y = 1 + i * 0.85, z = 1.2 - i * 0.6;
+  const card = new THREE.Group();
+  box(card, 0xfbf6ec, 0, 0, 0, 1.1, 1.3, 0.08);
+  box(card, c, 0, 0.12, 0.06, 0.85, 0.85, 0.04);
+  card.position.set(x, y, z);
+  grab.add(card);
+  floaters.push({ obj: card, y, phase: i * 1.3 });
+});
+tree(grab, -3, -2.5);
+
+// SkillSwap: two huts trading blocks
+const swap = island(2, -2, -30);
+[[-2.3, 0x6fa8dc], [2.3, 0xe58f7b]].forEach(([x, roof]) => {
+  box(swap, 0xf1e3c8, x, 0.8, -0.6, 2, 1.6, 2);
+  box(swap, roof, x, 1.85, -0.6, 2.4, 0.5, 2.4);
+  box(swap, roof, x, 2.3, -0.6, 1.4, 0.4, 1.4);
+  box(swap, 0x5a3a2c, x, 0.55, 0.42, 0.55, 1.1, 0.08);
+});
+box(swap, 0xc9a06a, 0, 0.05, 1.2, 4.6, 0.1, 0.9);
+const orbit = new THREE.Group();
+orbit.position.set(0, 2.6, 0.6);
+box(orbit, 0xc8f060, 1.5, 0, 0, 0.6, 0.6, 0.6, true);
+box(orbit, 0xffb547, -1.5, 0, 0, 0.6, 0.6, 0.6, true);
+swap.add(orbit);
+spinners.push({ obj: orbit, speed: 0.9 });
+tree(swap, -3, 2.6, 0.8);
+tree(swap, 3, 2.6, 0.8);
+
+// SentinelDB: stacked database disks behind a low wall
+const db = island(-18, 1, -18);
+const disk = new THREE.CylinderGeometry(1.8, 1.8, 0.8, 24);
+const band = new THREE.CylinderGeometry(1.83, 1.83, 0.12, 24);
+for (let i = 0; i < 4; i++) {
+  mesh(db, disk, i % 2 ? 0x8b86b5 : 0x6f6a9c, 0, 0.45 + i * 0.95, -0.4);
+  mesh(db, band, 0xc8f060, 0, 0.92 + i * 0.95, -0.4, true);
+}
+for (let x = -3; x <= 3; x += 1.2) box(db, 0xb9b2a4, x, 0.35, 2.8, 0.8, 0.7, 0.5);
+tree(db, 3, -2.6);
+
+// SplitShare: coins shared between friends around a table
+const split = island(-20, -3, -40);
+box(split, 0xc9a06a, 0, 0.9, 0, 2.6, 0.25, 2.6);
+box(split, 0x7a4f35, 0, 0.4, 0, 0.5, 0.8, 0.5);
+const coin = new THREE.CylinderGeometry(0.4, 0.4, 0.14, 16);
+[[-0.6, -0.4, 5], [0.6, 0, 3], [-0.1, 0.7, 2]].forEach(([x, z, n]) => {
+  for (let i = 0; i < n; i++) mesh(split, coin, 0xffc94d, x, 1.1 + i * 0.16, z);
+});
+[[-2.4, 0, 0x6fa8dc], [2.4, 0, 0xe58f7b], [0, -2.4, 0xd59bf0], [0, 2.4, 0x66b35f]].forEach(([x, z, c]) => {
+  box(split, c, x, 0.75, z, 0.8, 1.1, 0.8);
+  box(split, 0xf2c9a0, x, 1.65, z, 0.7, 0.7, 0.7);
+});
+
+// skills: a garden of crates
+const skill = island(0, 2, -52);
+const crate = [0x6fa8dc, 0xe58f7b, 0xf7d774, 0xd59bf0, 0xc8f060];
+[[-2, 0, 3], [-0.6, -1.2, 4], [0.8, 0, 2], [2.2, -1, 1], [0.2, 1.6, 1]].forEach(([x, z, n], i) => {
+  for (let j = 0; j < n; j++) box(skill, crate[(i + j) % crate.length], x, 0.55 + j * 1.1, z, 1, 1, 1);
+});
+tree(skill, -3, 2.4);
+tree(skill, 3, 2.2, 1.2);
+
+// contact: a mailbox with letters rising out
+const mail = island(14, 0, -66);
+box(mail, 0x7a4f35, 0, 0.8, 0, 0.35, 1.6, 0.35);
+box(mail, 0xc9574f, 0, 2.1, 0, 2.2, 1.2, 1.4);
+box(mail, 0x23213a, 0, 2.3, 0.72, 1.4, 0.15, 0.05);
+box(mail, 0xffc94d, 1.2, 2.8, 0, 0.12, 1, 0.12);
+box(mail, 0xffc94d, 1.45, 3.15, 0, 0.55, 0.35, 0.08);
+for (let i = 0; i < 3; i++) {
+  const y = 3.4 + i * 0.8;
+  const letter = box(mail, 0xfbf6ec, -1 + i * 0.7, y, 0.3, 0.8, 0.5, 0.08);
+  floaters.push({ obj: letter, y, phase: i * 2 });
+}
+tree(mail, -2.8, -2, 1.2);
+tree(mail, 2.8, 2.2, 0.8);
+
+/* ---------- requests travelling between islands ---------- */
+const islands = [home, grab, swap, db, split, skill, mail];
+const packets = [];
+for (let i = 0; i < islands.length - 1; i++) {
+  const a = islands[i].position, b = islands[i + 1].position;
+  const mid = a.clone().lerp(b, 0.5);
+  mid.y += 6;
+  const curve = new THREE.QuadraticBezierCurve3(a.clone(), mid, b.clone());
+  curve.getPoints(30).forEach(p => box(scene, 0xfbf6ec, p.x, p.y, p.z, 0.16, 0.16, 0.16, true));
+  for (let k = 0; k < 2; k++) {
+    packets.push({ obj: box(scene, 0xc8f060, 0, 0, 0, 0.5, 0.5, 0.5, true), curve, offset: k / 2 });
+  }
+}
+
+/* ---------- the little traveller who follows your scroll ---------- */
+const me = new THREE.Group();
+const legs = [-0.18, 0.18].map(x => box(me, 0x23213a, x, 0.22, 0, 0.26, 0.44, 0.3));
+box(me, 0xc8f060, 0, 0.8, 0, 0.72, 0.72, 0.44);
+box(me, 0xc68a62, 0, 1.45, 0, 0.6, 0.56, 0.54);
+box(me, 0x23213a, 0, 1.79, -0.03, 0.68, 0.2, 0.62);
+[-0.14, 0.14].forEach(x => box(me, 0x23213a, x, 1.48, 0.28, 0.09, 0.11, 0.04));
+scene.add(me);
+// where the traveller stands on each island, chosen to stay clear of the buildings
+const spots = [[0.6, 2.6], [1, 2.8], [0, 2.6], [-2.8, 1.6], [2.8, 2.6], [1.6, 2.8], [1.8, 1.8]]
+  .map(([x, z]) => new THREE.Vector3(x, 0, z));
+const from = new THREE.Vector3();
+const to = new THREE.Vector3();
+const bubble = document.getElementById('bubble');
+const head = new THREE.Vector3();
+const lines = ['hi!', 'say cheese', 'wanna swap?', 'saved to disk', 'all square', 'my toolbox', 'say hi!'];
+
+function moveTraveller(i, t, time) {
+  from.copy(islands[i].position).add(spots[i]);
+  to.copy(islands[i + 1].position).add(spots[i + 1]);
+  me.position.lerpVectors(from, to, t);
+  const air = Math.sin(t * Math.PI);
+  me.position.y += air * 6;
+  const flying = air > 0.05;
+  me.rotation.y = flying ? Math.atan2(to.x - from.x, to.z - from.z) : 0.45;
+  legs.forEach((leg, k) => leg.rotation.x = flying ? (k ? 0.6 : -0.6) : 0);
+  if (!flying) me.position.y += Math.abs(Math.sin(time * 3)) * 0.08;
+
+  const here = Math.round(i + t);
+  if (bubble.textContent !== lines[here]) bubble.textContent = lines[here];
+  head.copy(me.position);
+  head.y += 2.3;
+  head.project(camera);
+  bubble.style.opacity = flying ? 0 : 1;
+  bubble.style.transform = `translate(${(head.x + 1) / 2 * canvas.clientWidth}px, ${(1 - head.y) / 2 * canvas.clientHeight}px) translate(-50%, -100%)`;
+}
+
+/* ---------- clouds ---------- */
+let seed = 7;
+const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const clouds = [];
+for (let i = 0; i < 26; i++) {
+  const c = new THREE.Group();
+  box(c, 0xf6dcd8, 0, 0, 0, 4, 1, 2, true);
+  box(c, 0xf6dcd8, 0.6, 0.8, 0, 2, 0.8, 1.6, true);
+  c.position.set(rand() * 100 - 50, rand() * 24 - 16, -rand() * 110 + 5);
+  if (islands.some(s => Math.hypot(s.position.x - c.position.x, s.position.z - c.position.z) < 9)) continue;
+  scene.add(c);
+  clouds.push(c);
+}
+
+/* ---------- scroll-driven camera ---------- */
+const sections = [...document.querySelectorAll('section')];
+const viewDir = new THREE.Vector3(0.55, 0.5, 1).normalize();
+const target = new THREE.Vector3();
+const goal = new THREE.Vector3();
+const lift = new THREE.Vector3(0, 0.8, 0);
+let stops = [];
+let distance = 26;
+
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  const narrow = w <= 760;
+  // shift the picture so the island sits beside (or above) the text card
+  camera.setViewOffset(w, h, narrow ? 0 : -w * 0.2, narrow ? h * 0.22 : 0, w, h);
+  distance = narrow ? Math.max(30, 19 / camera.aspect) : Math.max(28, 42 / camera.aspect);
+  measure();
+}
+function measure() {
+  stops = sections.map(s => s.offsetTop + s.offsetHeight / 2 - innerHeight / 2);
+}
+const leg = { i: 0, t: 0 };
+function goalFromScroll() {
+  let i = 0;
+  while (i < stops.length - 2 && scrollY > stops[i + 1]) i++;
+  let t = THREE.MathUtils.clamp((scrollY - stops[i]) / (stops[i + 1] - stops[i] || 1), 0, 1);
+  t = t * t * (3 - 2 * t);
+  leg.i = i;
+  leg.t = t;
+  goal.lerpVectors(islands[i].position, islands[i + 1].position, t);
+  // keep the camera steady while the island itself bobs
+  goal.y = THREE.MathUtils.lerp(floaters.find(f => f.obj === islands[i]).y, floaters.find(f => f.obj === islands[i + 1]).y, t);
+  goal.add(lift);
+}
+
+addEventListener('resize', resize);
+new ResizeObserver(measure).observe(document.querySelector('main'));
+
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const pointer = { x: 0, y: 0 };
+addEventListener('pointermove', e => {
+  pointer.x = e.clientX / innerWidth - 0.5;
+  pointer.y = e.clientY / innerHeight - 0.5;
+});
+
+resize();
+goalFromScroll();
+target.copy(goal);
+
+let time = 0, last = 0;
+renderer.setAnimationLoop(now => {
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  if (!still.matches) time += dt;
+
+  goalFromScroll();
+  if (still.matches) target.copy(goal);
+  else target.lerp(goal, 1 - Math.exp(-6 * dt));
+
+  camera.position.copy(target).addScaledVector(viewDir, distance);
+  if (!still.matches) {
+    camera.position.x += pointer.x * 2;
+    camera.position.y -= pointer.y * 1.5;
+  }
+  camera.lookAt(target);
+  camera.updateMatrixWorld();
+  sun.position.set(target.x - 8, target.y + 16, target.z + 10);
+  sun.target.position.copy(target);
+
+  floaters.forEach(f => f.obj.position.y = f.y + Math.sin(time * 1.2 + f.phase) * 0.18);
+  spinners.forEach(s => s.obj.rotation.y = time * s.speed);
+  packets.forEach(p => p.curve.getPoint((time * 0.12 + p.offset) % 1, p.obj.position));
+  clouds.forEach((c, i) => c.position.x = ((c.position.x + 60 + (still.matches ? 0 : dt * (0.3 + (i % 3) * 0.2))) % 120) - 60);
+
+  moveTraveller(leg.i, leg.t, time);
+
+  renderer.render(scene, camera);
+});
+
+document.getElementById('loader').classList.add('done');
+</script>
+</body>
+</html>
