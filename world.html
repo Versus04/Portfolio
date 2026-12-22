@@ -113,6 +113,7 @@ footer { font-size: 13px; color: var(--ink-soft); margin-top: 22px; }
   <section id="home">
     <div class="card">
       <p class="kicker">backend software developer</p>
+      <p class="kicker" id="clock" hidden></p>
       <h1>hey, i'm Shubham.</h1>
       <p>I build the parts of software most people never see: the databases, the APIs and the infrastructure that keeps everything running.</p>
       <div class="btns">
@@ -245,7 +246,8 @@ renderer.shadowMap.enabled = true;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 500);
-scene.add(new THREE.HemisphereLight(0xd9ccff, 0x6b4a3a, 1.6));
+const hemi = new THREE.HemisphereLight(0xd9ccff, 0x6b4a3a, 1.6);
+scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffd2a1, 2.2);
 sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024);
@@ -463,6 +465,87 @@ for (let i = 0; i < 26; i++) {
   scene.add(c);
   clouds.push(c);
 }
+
+/* ---------- day and night, from the server's clock ---------- */
+// Everyone sees the sky at this place, wherever they visit from. Change it to move the sun.
+const TIME_ZONE = 'Asia/Kolkata';
+
+const look = (sky, above, below, fill, light, power, cloud, stars, lamp) =>
+  ({ sky, above, below, fill, light, power, cloud, stars, lamp });
+const NIGHT = look(['#080a1f', '#121741', '#252a5e', '#3d3868'], '#7281d6', '#1d1b33', 1.2, '#9fb4ff', 0.9, '#3f416f', 1, 14);
+const DAWN = look(['#2b2457', '#7a5c9e', '#f3a683', '#ffd9a0'], '#d9ccff', '#6b4a3a', 1.6, '#ffd2a1', 2.2, '#f6dcd8', 0.15, 5);
+const DAY = look(['#4b97dd', '#7fbdf0', '#b9defa', '#e9f6ff'], '#ffffff', '#8a7a5a', 1.7, '#fff1d6', 2.4, '#ffffff', 0, 0);
+// [hour, look]: the sky blends smoothly from one entry to the next
+const DAYLINE = [[0, NIGHT], [5, NIGHT], [6.5, DAWN], [8.5, DAY], [16.5, DAY], [18.25, DAWN], [20, NIGHT], [24, NIGHT]];
+
+const starPoints = [];
+for (let i = 0; i < 350; i++) {
+  const a = Math.sin(i * 12.9898) * 43758.5453, b = Math.sin(i * 78.233) * 12345.6789;
+  starPoints.push((a - Math.floor(a) - 0.5) * 240, (b - Math.floor(b) - 0.5) * 160, -220);
+}
+const starGeometry = new THREE.BufferGeometry();
+starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starPoints, 3));
+const starMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 2, sizeAttenuation: false, transparent: true });
+camera.add(new THREE.Points(starGeometry, starMaterial));
+scene.add(camera);
+
+const lamp = new THREE.PointLight(0xffc36b, 0, 14, 1.5);
+lamp.position.set(0.4, 1.8, 2);
+home.add(lamp);
+const cloudMaterial = mat(0xf6dcd8, true);
+cloudMaterial.color.set(0x000000);
+
+const mixed = new THREE.Color();
+function blend(a, b, t) {
+  return '#' + mixed.set(a).lerp(new THREE.Color(b), t).getHexString();
+}
+function paintSky(hour) {
+  let i = 0;
+  while (i < DAYLINE.length - 2 && hour >= DAYLINE[i + 1][0]) i++;
+  const [h0, a] = DAYLINE[i], [h1, b] = DAYLINE[i + 1];
+  const t = (hour - h0) / (h1 - h0);
+  const num = key => THREE.MathUtils.lerp(a[key], b[key], t);
+  const sky = a.sky.map((c, k) => blend(c, b.sky[k], t));
+  document.body.style.background = `linear-gradient(${sky[0]}, ${sky[1]} 45%, ${sky[2]} 80%, ${sky[3]}) fixed ${sky[0]}`;
+  hemi.color.set(blend(a.above, b.above, t));
+  hemi.groundColor.set(blend(a.below, b.below, t));
+  hemi.intensity = num('fill');
+  sun.color.set(blend(a.light, b.light, t));
+  sun.intensity = num('power');
+  cloudMaterial.emissive.set(blend(a.cloud, b.cloud, t));
+  starMaterial.opacity = num('stars');
+  lamp.intensity = num('lamp');
+}
+
+// The server stamps every response with its time, so a wrong device clock doesn't matter.
+let serverOffset = 0;
+async function syncClock() {
+  if (!location.protocol.startsWith('http')) return; // opened as a file: use the device clock
+  try {
+    const reply = await fetch(location.href, { method: 'HEAD', cache: 'no-store' });
+    const stamp = Date.parse(reply.headers.get('date'));
+    const age = Number(reply.headers.get('age')) || 0;
+    if (stamp) serverOffset = stamp + age * 1000 - Date.now();
+  } catch { /* offline: keep the device clock */ }
+}
+const clockFormat = new Intl.DateTimeFormat('en-GB', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+// add ?hour=13 to the address to preview any time of day
+const preview = parseFloat(new URLSearchParams(location.search).get('hour'));
+function tick() {
+  let text = clockFormat.format(Date.now() + serverOffset);
+  if (preview >= 0 && preview < 24) {
+    text = `${String(Math.floor(preview)).padStart(2, '0')}:${String(Math.floor((preview % 1) * 60)).padStart(2, '0')}`;
+  }
+  const [h, m] = text.split(':').map(Number);
+  const hour = h + m / 60;
+  paintSky(hour);
+  const clock = document.getElementById('clock');
+  clock.textContent = `it's ${text} here, ${hour >= 6 && hour < 19 ? 'daytime' : 'night'}`;
+  clock.hidden = false;
+}
+tick();
+syncClock().then(tick);
+setInterval(tick, 60000);
 
 /* ---------- scroll-driven camera ---------- */
 const sections = [...document.querySelectorAll('section')];
