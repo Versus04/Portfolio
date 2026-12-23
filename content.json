@@ -1,0 +1,151 @@
+{
+  "person": {
+    "greeting": "hey, i'm Shubham.",
+    "name": "Shubham Kumar Bind",
+    "role": "backend software developer",
+    "intro": "I build the parts of software most people never see: the databases, the APIs and the infrastructure that keeps everything running.",
+    "email": "shubhambind2004@gmail.com",
+    "github": "Versus04",
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/Versus04"
+      },
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/shubham-bind-607404248"
+      }
+    ],
+    "timeZone": "Asia/Kolkata",
+    "says": "hi! poke me",
+    "pokes": ["hey!", "wheee", "again!", "that tickles", "ship it"]
+  },
+  "projects": [
+    {
+      "id": "tandem",
+      "name": "Tandem",
+      "when": "Dec 2026 to now",
+      "text": "A desktop agent for Windows that asks before it acts and can undo what it did. It is an early preview: it sorts your Downloads folder once you approve the list, and plans other tasks with a model you choose.",
+      "tags": ["Rust", "Tauri", "React", "Local AI models"],
+      "repo": "Tandem",
+      "scene": "computer",
+      "says": "may I?"
+    },
+    {
+      "id": "grabpic",
+      "name": "GrabPic",
+      "when": "Apr 2026",
+      "text": "A live AI face recognition platform. Upload many images, then match faces in real time using AWS Rekognition and S3.",
+      "stat": {
+        "value": "100+",
+        "label": "real images handled on day one"
+      },
+      "tags": ["Go", "AWS Rekognition", "Amazon S3", "REST API"],
+      "repo": "grab-pic",
+      "scene": "camera",
+      "says": "say cheese"
+    },
+    {
+      "id": "skillswap",
+      "name": "SkillSwap",
+      "when": "Feb 2026 to now",
+      "text": "A Go REST backend with separate auth, profile, swipe and match services, JWT refresh token rotation, and an optional Android client.",
+      "stat": {
+        "value": "~40%",
+        "label": "lower latency through PostgreSQL indexing"
+      },
+      "tags": ["Go", "PostgreSQL", "Docker", "CI/CD", "Kotlin"],
+      "scene": "huts",
+      "says": "wanna swap?"
+    },
+    {
+      "id": "sentineldb",
+      "name": "SentinelDB",
+      "when": "Jan to Mar 2025",
+      "text": "A concurrent key-value store written from scratch: WAL durability, LSM-tree storage with compaction, snapshot recovery and 100 parallel clients.",
+      "stat": {
+        "value": "~9,100",
+        "label": "GET operations per second under load"
+      },
+      "tags": ["C++17", "LSM Tree", "TCP Sockets", "Concurrency"],
+      "scene": "database",
+      "says": "saved to disk"
+    },
+    {
+      "id": "splitshare",
+      "name": "SplitShare",
+      "when": "Aug to Oct 2024",
+      "text": "A serverless backend for real-time shared expenses, with a graph algorithm that simplifies who owes whom.",
+      "stat": {
+        "value": "~60%",
+        "label": "fewer settlement transactions"
+      },
+      "tags": ["AWS AppSync", "DynamoDB", "Lambda", "Kotlin"],
+      "scene": "table",
+      "says": "all square"
+    }
+  ],
+  "more": {
+    "title": "smaller things",
+    "text": "Built to find out how something works.",
+    "topic": "portfolio",
+    "says": "just looking?",
+    "items": [
+      {
+        "repo": "situp",
+        "name": "situp",
+        "text": "A concurrent web crawler with a TF-IDF search engine on top",
+        "language": "Go"
+      },
+      {
+        "repo": "TinyDB",
+        "name": "TinyDB",
+        "text": "An in-memory SQL database with its own parser",
+        "language": "C++"
+      },
+      {
+        "repo": "emotion-xai",
+        "name": "EmotionAI-X",
+        "text": "Real-time facial expression estimation from a webcam",
+        "language": "Python"
+      },
+      {
+        "repo": "url-shortner",
+        "name": "URL shortener",
+        "text": "Short links using only the Go standard library",
+        "language": "Go"
+      }
+    ]
+  },
+  "skills": {
+    "title": "what i use",
+    "says": "my toolbox",
+    "groups": [
+      {
+        "name": "languages",
+        "items": ["Go", "Python", "C++17", "SQL", "Kotlin", "Java"]
+      },
+      {
+        "name": "backend",
+        "items": ["REST API design", "JWT auth", "Microservices", "Concurrency", "Fault tolerance", "File and image processing", "Performance profiling", "Unit and integration testing"]
+      },
+      {
+        "name": "databases",
+        "items": ["PostgreSQL", "MySQL", "DynamoDB", "Firestore", "SQLite", "Schema design", "Query optimization", "WAL"]
+      },
+      {
+        "name": "cloud and devops",
+        "items": ["Lambda", "S3", "API Gateway", "AppSync", "Cognito", "Docker", "CI/CD", "Linux"]
+      },
+      {
+        "name": "CS fundamentals",
+        "items": ["DSA (~300 LC)", "Graph algorithms", "Dynamic programming", "LSM tree", "Git/GitHub", "n8n automation"]
+      }
+    ]
+  },
+  "contact": {
+    "title": "building something? say hi.",
+    "text": "Drop me an email and tell me what you're working on.",
+    "says": "say hi!"
+  }
+}

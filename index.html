@@ -110,6 +110,7 @@ h3 + ul.tags { margin-top: 6px; }
 .live { font: inherit; color: var(--ink); background: none; border: 0; text-decoration: underline; cursor: pointer; }
 .keys { font-size: 14px; margin-top: 6px; }
 @media (hover: none) { .keys { display: none; } }
+.fresh { margin-left: 10px; font-size: 13px; color: var(--ink-soft); }
 footer { font-size: 13px; color: var(--ink-soft); margin-top: 22px; }
 
 @media (max-width: 760px) {
@@ -124,7 +125,10 @@ footer { font-size: 13px; color: var(--ink-soft); margin-top: 22px; }
 </style>
 </head>
 <body>
-<noscript><style>#loader { display: none; }</style></noscript>
+<noscript>
+  <style>#loader, nav { display: none; }</style>
+  <section><div class="card"><h1>Shubham Kumar Bind</h1><p>Backend developer. This page needs JavaScript, but you can still see my work on <a href="https://github.com/Versus04">GitHub</a> or <a href="mailto:shubhambind2004@gmail.com">email me</a>.</p></div></section>
+</noscript>
 
 <div id="loader" role="status">loading world…</div>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -132,182 +136,183 @@ footer { font-size: 13px; color: var(--ink-soft); margin-top: 22px; }
 
 <div id="progress" aria-hidden="true"></div>
 
-<nav aria-label="Sections">
-  <a href="#home">home</a>
-  <a href="#tandem">work</a>
-  <a href="#skills">skills</a>
-  <a href="#contact">contact</a>
-</nav>
+<nav aria-label="Sections"></nav>
 
-<main>
-  <section id="home">
-    <div class="card">
-      <p class="kicker">backend software developer</p>
+<main id="main"></main>
+
+<script>
+  // Everything you read on this page comes from content.json, plus live details from GitHub.
+  const loader = document.getElementById('loader');
+  setTimeout(() => loader.classList.add('done'), 4000);
+
+  const esc = text => String(text ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const each = (list, draw) => (list || []).map(draw).join('');
+  const tagList = list => `<ul class="tags">${each(list, t => `<li>${esc(t)}</li>`)}</ul>`;
+  const link = (cls, url, text) => `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
+  const card = (id, nav, inner, tag = 'div') => `<section id="${esc(id)}" data-nav="${esc(nav)}"><${tag} class="card">${inner}</${tag}></section>`;
+
+  const shelfItem = (user, item) => `<li><a href="https://github.com/${esc(user)}/${esc(item.repo)}" target="_blank" rel="noopener">
+    <i data-language="${esc(item.repo)}">${esc(item.language)}</i><b>${esc(item.name || item.repo)}</b><span>${esc(item.text)}</span></a></li>`;
+
+  function render({ person, projects, more, skills, contact }) {
+    const work = projects[0]?.id ?? 'more';
+    const mail = `mailto:${person.email}`;
+    document.querySelector('nav').innerHTML = each([['home', 'home'], ['work', work], ['skills', 'skills'], ['contact', 'contact']],
+      ([name, id]) => `<a href="#${esc(id)}" data-nav="${name}">${name}</a>`);
+
+    document.getElementById('main').innerHTML = card('home', 'home', `
+      <p class="kicker">${esc(person.role)}</p>
       <p class="kicker" id="clock" hidden></p>
-      <h1>hey, i'm Shubham.</h1>
-      <p>I build the parts of software most people never see: the databases, the APIs and the infrastructure that keeps everything running.</p>
+      <h1>${esc(person.greeting)}</h1>
+      <p>${esc(person.intro)}</p>
       <div class="btns">
-        <a class="btn primary" href="#tandem">see my work</a>
-        <a class="btn" href="mailto:shubhambind2004@gmail.com">email me</a>
+        <a class="btn primary" href="#${esc(work)}">see my work</a>
+        <a class="btn" href="${esc(mail)}">email me</a>
       </div>
       <div class="sun" id="sun" hidden>
         <div><label for="hour">drag to move the sun</label><button class="live" id="live" type="button" hidden>back to now</button></div>
         <input id="hour" type="range" min="0" max="23.75" step="0.25">
         <p class="keys">Use the left and right arrow keys to hop between islands.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="tandem">
-    <article class="card">
-      <p class="kicker">01 · Dec 2026 to now</p>
-      <h2>Tandem</h2>
-      <p>A desktop agent for Windows that asks before it acts and can undo what it did. It is an early preview: it sorts your Downloads folder once you approve the list, and plans other tasks with a model you choose.</p>
-      <ul class="tags"><li>Rust</li><li>Tauri</li><li>React</li><li>Local AI models</li></ul>
-      <a class="code" href="https://github.com/Versus04/Tandem" target="_blank" rel="noopener">Tandem on GitHub</a>
-    </article>
-  </section>
-
-  <section id="grabpic">
-    <article class="card">
-      <p class="kicker">02 · Apr 2026</p>
-      <h2>GrabPic</h2>
-      <p>A live AI face recognition platform. Upload many images, then match faces in real time using AWS Rekognition and S3.</p>
-      <div class="stat"><b>100+</b><span>real images handled on day one</span></div>
-      <ul class="tags"><li>Go</li><li>AWS Rekognition</li><li>Amazon S3</li><li>REST API</li></ul>
-      <a class="code" href="https://github.com/Versus04/grab-pic" target="_blank" rel="noopener">GrabPic on GitHub</a>
-    </article>
-  </section>
-
-  <section id="skillswap">
-    <article class="card">
-      <p class="kicker">03 · Feb 2026 to now</p>
-      <h2>SkillSwap</h2>
-      <p>A Go REST backend with separate auth, profile, swipe and match services, JWT refresh token rotation, and an optional Android client.</p>
-      <div class="stat"><b>~40%</b><span>lower latency through PostgreSQL indexing</span></div>
-      <ul class="tags"><li>Go</li><li>PostgreSQL</li><li>Docker</li><li>CI/CD</li><li>Kotlin</li></ul>
-    </article>
-  </section>
-
-  <section id="sentineldb">
-    <article class="card">
-      <p class="kicker">04 · Jan to Mar 2025</p>
-      <h2>SentinelDB</h2>
-      <p>A concurrent key-value store written from scratch: WAL durability, LSM-tree storage with compaction, snapshot recovery and 100 parallel clients.</p>
-      <div class="stat"><b>~9,100</b><span>GET operations per second under load</span></div>
-      <ul class="tags"><li>C++17</li><li>LSM Tree</li><li>TCP Sockets</li><li>Concurrency</li></ul>
-    </article>
-  </section>
-
-  <section id="splitshare">
-    <article class="card">
-      <p class="kicker">05 · Aug to Oct 2024</p>
-      <h2>SplitShare</h2>
-      <p>A serverless backend for real-time shared expenses, with a graph algorithm that simplifies who owes whom.</p>
-      <div class="stat"><b>~60%</b><span>fewer settlement transactions</span></div>
-      <ul class="tags"><li>AWS AppSync</li><li>DynamoDB</li><li>Lambda</li><li>Kotlin</li></ul>
-    </article>
-  </section>
-
-  <section id="more">
-    <div class="card">
-      <h2>smaller things</h2>
-      <p>Built to find out how something works.</p>
-      <ul class="shelf">
-        <li><a href="https://github.com/Versus04/situp" target="_blank" rel="noopener"><i>Go</i><b>situp</b><span>A concurrent web crawler with a TF-IDF search engine on top</span></a></li>
-        <li><a href="https://github.com/Versus04/TinyDB" target="_blank" rel="noopener"><i>C++</i><b>TinyDB</b><span>An in-memory SQL database with its own parser</span></a></li>
-        <li><a href="https://github.com/Versus04/emotion-xai" target="_blank" rel="noopener"><i>Python</i><b>EmotionAI-X</b><span>Real-time facial expression estimation from a webcam</span></a></li>
-        <li><a href="https://github.com/Versus04/url-shortner" target="_blank" rel="noopener"><i>Go</i><b>URL shortener</b><span>Short links using only the Go standard library</span></a></li>
-      </ul>
-    </div>
-  </section>
-
-  <section id="skills">
-    <div class="card">
-      <h2>what i use</h2>
-      <h3>languages</h3>
-      <ul class="tags"><li>Go</li><li>Python</li><li>C++17</li><li>SQL</li><li>Kotlin</li><li>Java</li></ul>
-      <h3>backend</h3>
-      <ul class="tags"><li>REST API design</li><li>JWT auth</li><li>Microservices</li><li>Concurrency</li><li>Fault tolerance</li><li>File and image processing</li><li>Performance profiling</li><li>Unit and integration testing</li></ul>
-      <h3>databases</h3>
-      <ul class="tags"><li>PostgreSQL</li><li>MySQL</li><li>DynamoDB</li><li>Firestore</li><li>SQLite</li><li>Schema design</li><li>Query optimization</li><li>WAL</li></ul>
-      <h3>cloud and devops</h3>
-      <ul class="tags"><li>Lambda</li><li>S3</li><li>API Gateway</li><li>AppSync</li><li>Cognito</li><li>Docker</li><li>CI/CD</li><li>Linux</li></ul>
-      <h3>CS fundamentals</h3>
-      <ul class="tags"><li>DSA (~300 LC)</li><li>Graph algorithms</li><li>Dynamic programming</li><li>LSM tree</li><li>Git/GitHub</li><li>n8n automation</li></ul>
-    </div>
-  </section>
-
-  <section id="contact">
-    <div class="card">
-      <h2>building something? say hi.</h2>
-      <p>Drop me an email and tell me what you're working on.</p>
+      </div>`)
+    + each(projects, (p, i) => card(p.id, 'work', `
+      <p class="kicker">${String(i + 1).padStart(2, '0')} · ${esc(p.when)}</p>
+      <h2>${esc(p.name)}</h2>
+      <p>${esc(p.text)}</p>
+      ${p.stat ? `<div class="stat"><b>${esc(p.stat.value)}</b><span>${esc(p.stat.label)}</span></div>` : ''}
+      ${tagList(p.tags)}
+      ${p.repo ? link('code', `https://github.com/${person.github}/${p.repo}`, `${p.name} on GitHub`) + `<span class="fresh" data-pushed="${esc(p.repo)}"></span>` : ''}`, 'article'))
+    + card('more', 'work', `
+      <h2>${esc(more.title)}</h2>
+      <p>${esc(more.text)}</p>
+      <ul class="shelf">${each(more.items, item => shelfItem(person.github, item))}</ul>`)
+    + card('skills', 'skills', `
+      <h2>${esc(skills.title)}</h2>
+      ${each(skills.groups, g => `<h3>${esc(g.name)}</h3>${tagList(g.items)}`)}`)
+    + card('contact', 'contact', `
+      <h2>${esc(contact.title)}</h2>
+      <p>${esc(contact.text)}</p>
       <div class="btns">
-        <a class="btn primary" href="mailto:shubhambind2004@gmail.com">email me</a>
+        <a class="btn primary" href="${esc(mail)}">email me</a>
         <button class="btn" id="copy" type="button">copy email</button>
-        <a class="btn" href="https://github.com/Versus04" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn" href="https://www.linkedin.com/in/shubham-bind-607404248" target="_blank" rel="noopener">LinkedIn</a>
+        ${each(person.links, l => link('btn', l.url, l.label))}
       </div>
-      <footer>© 2026 Shubham Kumar Bind · <a href="#home">back to top</a></footer>
-    </div>
-  </section>
-</main>
+      <footer>© ${new Date().getFullYear()} ${esc(person.name)} · <a href="#home">back to top</a><span id="pushed"></span></footer>`);
 
-<script>
-  // Page basics live outside the 3D module, so they work even if it fails to load.
-  const loader = document.getElementById('loader');
-  setTimeout(() => loader.classList.add('done'), 4000);
+    const copy = document.getElementById('copy');
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(person.email);
+        copy.textContent = 'copied!';
+      } catch {
+        copy.textContent = person.email;
+      }
+    });
+  }
 
-  const copy = document.getElementById('copy');
-  copy.addEventListener('click', async () => {
+  /* ---------- live details from GitHub ---------- */
+  function ago(date) {
+    const days = (Date.now() - new Date(date)) / 864e5;
+    const [unit, size] = days >= 365 ? ['year', 365] : days >= 30 ? ['month', 30] : days >= 1 ? ['day', 1] : days >= 1 / 24 ? ['hour', 1 / 24] : ['minute', 1 / 1440];
+    return new Intl.RelativeTimeFormat('en', { numeric: 'auto' }).format(-Math.floor(Math.max(days, 0) / size), unit);
+  }
+  // One request per visitor every 30 minutes, because GitHub limits how often anyone may ask.
+  async function repositories(user) {
+    const key = 'repos:' + user;
     try {
-      await navigator.clipboard.writeText('shubhambind2004@gmail.com');
-      copy.textContent = 'copied!';
-    } catch {
-      copy.textContent = 'shubhambind2004@gmail.com';
-    }
+      const saved = JSON.parse(localStorage.getItem(key));
+      if (Date.now() - saved.time < 18e5) return saved.repos;
+    } catch { /* nothing usable saved */ }
+    const reply = await fetch(`https://api.github.com/users/${encodeURIComponent(user)}/repos?per_page=100&sort=pushed`);
+    if (!reply.ok) throw new Error(`GitHub answered ${reply.status}`);
+    const repos = (await reply.json()).filter(r => !r.fork)
+      .map(r => ({ name: r.name, language: r.language, pushed: r.pushed_at, text: r.description, topics: r.topics || [] }));
+    try { localStorage.setItem(key, JSON.stringify({ time: Date.now(), repos })); } catch { /* storage is off */ }
+    return repos;
+  }
+  async function addLiveDetails({ person, projects, more }) {
+    const repos = await repositories(person.github);
+    const find = name => repos.find(r => r.name.toLowerCase() === name.toLowerCase());
+    document.querySelectorAll('[data-pushed]').forEach(e => {
+      const repo = find(e.dataset.pushed);
+      if (repo) e.textContent = `updated ${ago(repo.pushed)}`;
+    });
+    document.querySelectorAll('[data-language]').forEach(e => {
+      e.textContent = find(e.dataset.language)?.language || e.textContent;
+    });
+    // any other repo tagged with this topic on GitHub joins the shelf by itself
+    const shown = [...projects, ...more.items].map(p => p.repo?.toLowerCase());
+    const extra = repos.filter(r => r.topics.includes(more.topic) && !shown.includes(r.name.toLowerCase()));
+    document.querySelector('.shelf').insertAdjacentHTML('beforeend', each(extra, r => shelfItem(person.github, { ...r, repo: r.name })));
+    if (repos[0]) document.getElementById('pushed').textContent = ` · last code push ${ago(repos[0].pushed)}`;
+  }
+
+  // the 3D module waits for this before it builds the islands
+  const ready = fetch('content.json', { cache: 'no-cache' })
+    .then(reply => reply.ok ? reply.json() : Promise.reject(new Error(`content.json answered ${reply.status}`)))
+    .then(content => {
+      render(content);
+      start();
+      addLiveDetails(content).catch(error => console.warn('Live GitHub details are unavailable:', error.message));
+      return content;
+    });
+  ready.catch(error => {
+    console.error(error);
+    loader.classList.add('done');
+    document.getElementById('main').innerHTML = card('home', 'home', `<h2>this page didn't load</h2>
+      <p>Reload to try again, or find my work on <a href="https://github.com/Versus04">GitHub</a>.</p>`);
   });
 
-  const links = [...document.querySelectorAll('nav a')];
-  const spy = new IntersectionObserver(entries => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      const id = ['grabpic', 'skillswap', 'sentineldb', 'splitshare', 'more'].includes(e.target.id) ? 'tandem' : e.target.id;
-      links.forEach(a => a.classList.toggle('on', a.hash === '#' + id));
-    }
-  }, { rootMargin: '-50% 0px -50% 0px' });
-  document.querySelectorAll('section').forEach(s => spy.observe(s));
+  function start() {
+    const links = [...document.querySelectorAll('nav a')];
+    const spy = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        links.forEach(a => a.classList.toggle('on', a.dataset.nav === e.target.dataset.nav));
+      }
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    document.querySelectorAll('section').forEach(s => spy.observe(s));
 
-  // cards slide in the first time they come into view
-  const reveal = new IntersectionObserver(entries => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      e.target.classList.remove('hidden');
-      reveal.unobserve(e.target);
-    }
-  });
-  document.querySelectorAll('.card').forEach(c => { c.classList.add('hidden'); reveal.observe(c); });
+    // cards slide in the first time they come into view
+    const reveal = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.remove('hidden');
+        reveal.unobserve(e.target);
+      }
+    });
+    document.querySelectorAll('.card').forEach(c => { c.classList.add('hidden'); reveal.observe(c); });
 
-  // left and right arrows hop to the neighbouring island
-  const stopsList = [...document.querySelectorAll('section')];
-  addEventListener('keydown', e => {
-    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-    if (!step || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest('input')) return;
-    const middle = s => Math.abs(s.getBoundingClientRect().top + s.offsetHeight / 2 - innerHeight / 2);
-    const now = stopsList.reduce((a, b) => middle(b) < middle(a) ? b : a);
-    const next = stopsList[stopsList.indexOf(now) + step];
-    if (!next) return;
-    e.preventDefault();
-    next.scrollIntoView({ block: 'center' });
-  });
+    // left and right arrows hop to the neighbouring island
+    const stopsList = [...document.querySelectorAll('section')];
+    addEventListener('keydown', e => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!step || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest('input')) return;
+      const middle = s => Math.abs(s.getBoundingClientRect().top + s.offsetHeight / 2 - innerHeight / 2);
+      const now = stopsList.reduce((a, b) => middle(b) < middle(a) ? b : a);
+      const next = stopsList[stopsList.indexOf(now) + step];
+      if (!next) return;
+      e.preventDefault();
+      next.scrollIntoView({ block: 'center' });
+    });
 
-  const progress = document.getElementById('progress');
-  const track = () => {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    progress.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
-  };
-  addEventListener('scroll', track, { passive: true });
-  track();
+    const progress = document.getElementById('progress');
+    const track = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      progress.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+    };
+    addEventListener('scroll', track, { passive: true });
+    track();
+
+    // the sections didn't exist when the browser looked for its place on the page
+    const place = 'scroll:' + location.pathname;
+    const kind = performance.getEntriesByType('navigation')[0]?.type;
+    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    try {
+      if (kind === 'reload' || kind === 'back_forward') scrollTo({ top: sessionStorage.getItem(place) || 0, behavior: 'instant' });
+      else target?.scrollIntoView({ behavior: 'instant' });
+      addEventListener('pagehide', () => sessionStorage.setItem(place, scrollY));
+    } catch { /* storage is off */ }
+  }
 </script>
 
 <script type="module">
@@ -375,144 +380,200 @@ function tree(g, x, z, s = 1) {
 
 /* ---------- one island per section ---------- */
 
-// home: a cottage with a desk lamp glow
-const home = island(0, 0, 0);
-box(home, 0xf1e3c8, -0.6, 1.1, -0.8, 3.2, 2.2, 2.6);
-box(home, 0xc9574f, -0.6, 2.45, -0.8, 3.7, 0.5, 3.1);
-box(home, 0xc9574f, -0.6, 2.9, -0.8, 2.6, 0.5, 2.2);
-box(home, 0xc9574f, -0.6, 3.35, -0.8, 1.4, 0.5, 1.3);
-box(home, 0x5a3a2c, -1.2, 0.7, 0.52, 0.7, 1.4, 0.1);
-box(home, 0xffe08a, 0.2, 1.3, 0.52, 0.8, 0.7, 0.1, true);
-box(home, 0x3d3a55, 2.2, 0.55, 1.4, 1.4, 0.15, 0.8);
-box(home, 0x3d3a55, 2.2, 0.25, 1.4, 0.15, 0.5, 0.15);
-box(home, 0xc8f060, 2.2, 1.05, 1.2, 0.9, 0.65, 0.1, true);
-tree(home, -3, 1.8);
-tree(home, 2.8, -2.6, 1.3);
+// Each scene draws one island. "spot" is where the traveller stands, clear of the buildings.
+// A project picks its scene by name in content.json.
+const scenes = {
+  // a cottage with a desk lamp glow
+  cottage: {
+    spot: [0.6, 2.6],
+    build(g) {
+      box(g, 0xf1e3c8, -0.6, 1.1, -0.8, 3.2, 2.2, 2.6);
+      box(g, 0xc9574f, -0.6, 2.45, -0.8, 3.7, 0.5, 3.1);
+      box(g, 0xc9574f, -0.6, 2.9, -0.8, 2.6, 0.5, 2.2);
+      box(g, 0xc9574f, -0.6, 3.35, -0.8, 1.4, 0.5, 1.3);
+      box(g, 0x5a3a2c, -1.2, 0.7, 0.52, 0.7, 1.4, 0.1);
+      box(g, 0xffe08a, 0.2, 1.3, 0.52, 0.8, 0.7, 0.1, true);
+      box(g, 0x3d3a55, 2.2, 0.55, 1.4, 1.4, 0.15, 0.8);
+      box(g, 0x3d3a55, 2.2, 0.25, 1.4, 0.15, 0.5, 0.15);
+      box(g, 0xc8f060, 2.2, 1.05, 1.2, 0.9, 0.65, 0.1, true);
+      tree(g, -3, 1.8);
+      tree(g, 2.8, -2.6, 1.3);
+    },
+  },
+  // a desktop computer and the helper sitting next to it
+  computer: {
+    spot: [0.2, 2.4],
+    build(g) {
+      box(g, 0x3d3a55, -0.9, 0.15, -0.8, 1.6, 0.3, 1.1);
+      box(g, 0x3d3a55, -0.9, 0.6, -0.9, 0.4, 0.7, 0.3);
+      box(g, 0x57537a, -0.9, 2.2, -0.9, 4.2, 2.7, 0.4);
+      box(g, 0xe9f1ff, -0.9, 2.2, -0.68, 3.8, 2.3, 0.05, true);
+      [0xe58f7b, 0x6fa8dc, 0xf7d774].forEach((c, i) => {
+        box(g, c, -2.2, 2.9 - i * 0.65, -0.63, 0.45, 0.4, 0.06, true);
+        box(g, 0x8b86b5, -0.5, 2.9 - i * 0.65, -0.63, 2.2, 0.14, 0.06, true);
+      });
+      const helper = new THREE.Group();
+      box(helper, 0xf1e3c8, 0, 0.45, 0, 1, 0.7, 0.8);
+      box(helper, 0xf1e3c8, 0, 1.25, 0, 1.2, 0.8, 0.9);
+      box(helper, 0x23213a, 0, 1.25, 0.46, 0.95, 0.5, 0.04);
+      [-0.22, 0.22].forEach(x => box(helper, 0xc8f060, x, 1.27, 0.5, 0.16, 0.2, 0.04, true));
+      box(helper, 0x57537a, 0, 1.8, 0, 0.1, 0.35, 0.1);
+      box(helper, 0xc8f060, 0, 2.05, 0, 0.24, 0.2, 0.24, true);
+      helper.position.set(2.6, 0.1, 0.2);
+      g.add(helper);
+      floaters.push({ obj: helper, y: 0.1, phase: 2 });
+      tree(g, -3.1, -2.8);
+      tree(g, 3, -2.8, 0.8);
+    },
+  },
+  // a giant camera watching a wall of photos
+  camera: {
+    spot: [1, 2.8],
+    build(g) {
+      box(g, 0x3d3a55, -0.8, 1.5, 0, 3.4, 2.2, 1.6);
+      box(g, 0x57537a, -1.7, 2.85, 0, 1.1, 0.5, 1);
+      const lens = mesh(g, new THREE.CylinderGeometry(0.85, 0.85, 0.7, 20), 0x23213a, -0.6, 1.5, 1.1);
+      lens.rotation.x = Math.PI / 2;
+      const glass = mesh(g, new THREE.CylinderGeometry(0.5, 0.5, 0.1, 20), 0x7fd6ff, -0.6, 1.5, 1.5, true);
+      glass.rotation.x = Math.PI / 2;
+      box(g, 0x3d3a55, -0.8, 0.2, 0, 0.4, 0.4, 0.4);
+      [0xf3a683, 0x8cc8f5, 0xf7d774, 0xd59bf0].forEach((c, i) => {
+        const x = 2.3 + (i % 2) * 0.2, y = 1 + i * 0.85, z = 1.2 - i * 0.6;
+        const card = new THREE.Group();
+        box(card, 0xfbf6ec, 0, 0, 0, 1.1, 1.3, 0.08);
+        box(card, c, 0, 0.12, 0.06, 0.85, 0.85, 0.04);
+        card.position.set(x, y, z);
+        g.add(card);
+        floaters.push({ obj: card, y, phase: i * 1.3 });
+      });
+      tree(g, -3, -2.5);
+    },
+  },
+  // two huts trading blocks
+  huts: {
+    spot: [0, 2.6],
+    build(g) {
+      [[-2.3, 0x6fa8dc], [2.3, 0xe58f7b]].forEach(([x, roof]) => {
+        box(g, 0xf1e3c8, x, 0.8, -0.6, 2, 1.6, 2);
+        box(g, roof, x, 1.85, -0.6, 2.4, 0.5, 2.4);
+        box(g, roof, x, 2.3, -0.6, 1.4, 0.4, 1.4);
+        box(g, 0x5a3a2c, x, 0.55, 0.42, 0.55, 1.1, 0.08);
+      });
+      box(g, 0xc9a06a, 0, 0.05, 1.2, 4.6, 0.1, 0.9);
+      const orbit = new THREE.Group();
+      orbit.position.set(0, 2.6, 0.6);
+      box(orbit, 0xc8f060, 1.5, 0, 0, 0.6, 0.6, 0.6, true);
+      box(orbit, 0xffb547, -1.5, 0, 0, 0.6, 0.6, 0.6, true);
+      g.add(orbit);
+      spinners.push({ obj: orbit, speed: 0.9 });
+      tree(g, -3, 2.6, 0.8);
+      tree(g, 3, 2.6, 0.8);
+    },
+  },
+  // stacked database disks behind a low wall
+  database: {
+    spot: [-2.8, 1.6],
+    build(g) {
+      const disk = new THREE.CylinderGeometry(1.8, 1.8, 0.8, 24);
+      const band = new THREE.CylinderGeometry(1.83, 1.83, 0.12, 24);
+      for (let i = 0; i < 4; i++) {
+        mesh(g, disk, i % 2 ? 0x8b86b5 : 0x6f6a9c, 0, 0.45 + i * 0.95, -0.4);
+        mesh(g, band, 0xc8f060, 0, 0.92 + i * 0.95, -0.4, true);
+      }
+      for (let x = -3; x <= 3; x += 1.2) box(g, 0xb9b2a4, x, 0.35, 2.8, 0.8, 0.7, 0.5);
+      tree(g, 3, -2.6);
+    },
+  },
+  // coins shared between friends around a table
+  table: {
+    spot: [2.8, 2.6],
+    build(g) {
+      box(g, 0xc9a06a, 0, 0.9, 0, 2.6, 0.25, 2.6);
+      box(g, 0x7a4f35, 0, 0.4, 0, 0.5, 0.8, 0.5);
+      const coin = new THREE.CylinderGeometry(0.4, 0.4, 0.14, 16);
+      [[-0.6, -0.4, 5], [0.6, 0, 3], [-0.1, 0.7, 2]].forEach(([x, z, n]) => {
+        for (let i = 0; i < n; i++) mesh(g, coin, 0xffc94d, x, 1.1 + i * 0.16, z);
+      });
+      [[-2.4, 0, 0x6fa8dc], [2.4, 0, 0xe58f7b], [0, -2.4, 0xd59bf0], [0, 2.4, 0x66b35f]].forEach(([x, z, c]) => {
+        box(g, c, x, 0.75, z, 0.8, 1.1, 0.8);
+        box(g, 0xf2c9a0, x, 1.65, z, 0.7, 0.7, 0.7);
+      });
+    },
+  },
+  // a market stall with one item per project
+  stall: {
+    spot: [0, 2.6],
+    build(g) {
+      [[-2.4, -1.4], [2, -1.4], [-2.4, 0.6], [2, 0.6]].forEach(([x, z]) => box(g, 0x7a4f35, x, 1.5, z, 0.22, 3, 0.22));
+      for (let i = 0; i < 6; i++) box(g, i % 2 ? 0xfbf6ec : 0xe58f7b, -2.45 + i * 0.9, 3.1, -0.3, 0.9, 0.3, 2.9);
+      box(g, 0xc9a06a, -0.2, 0.6, 0.6, 4.6, 1.2, 0.9);
+      box(g, 0x6fa8dc, -1.7, 1.5, 0.6, 0.6, 0.6, 0.6);
+      mesh(g, new THREE.CylinderGeometry(0.34, 0.34, 0.65, 16), 0x8b86b5, -0.7, 1.52, 0.6);
+      box(g, 0xf7d774, 0.3, 1.5, 0.6, 0.65, 0.6, 0.5);
+      [-0.13, 0.13].forEach(x => box(g, 0x23213a, 0.3 + x, 1.58, 0.87, 0.09, 0.12, 0.04));
+      box(g, 0xd59bf0, 1.3, 1.36, 0.6, 0.8, 0.3, 0.4);
+      tree(g, -3.2, -2.9);
+      tree(g, 3.2, 2.4, 0.8);
+    },
+  },
+  // a garden of crates
+  crates: {
+    spot: [1.6, 2.8],
+    build(g) {
+      const crate = [0x6fa8dc, 0xe58f7b, 0xf7d774, 0xd59bf0, 0xc8f060];
+      [[-2, 0, 3], [-0.6, -1.2, 4], [0.8, 0, 2], [2.2, -1, 1], [0.2, 1.6, 1]].forEach(([x, z, n], i) => {
+        for (let j = 0; j < n; j++) box(g, crate[(i + j) % crate.length], x, 0.55 + j * 1.1, z, 1, 1, 1);
+      });
+      tree(g, -3, 2.4);
+      tree(g, 3, 2.2, 1.2);
+    },
+  },
+  // a mailbox with letters rising out
+  mailbox: {
+    spot: [0.4, 2.6],
+    build(g) {
+      box(g, 0x7a4f35, 0, 0.8, 0, 0.35, 1.6, 0.35);
+      box(g, 0xc9574f, 0, 2.1, 0, 2.2, 1.2, 1.4);
+      box(g, 0x23213a, 0, 2.3, 0.72, 1.4, 0.15, 0.05);
+      box(g, 0xffc94d, 1.2, 2.8, 0, 0.12, 1, 0.12);
+      box(g, 0xffc94d, 1.45, 3.15, 0, 0.55, 0.35, 0.08);
+      for (let i = 0; i < 3; i++) {
+        const y = 3.4 + i * 0.8;
+        const letter = box(g, 0xfbf6ec, -1 + i * 0.7, y, 0.3, 0.8, 0.5, 0.08);
+        floaters.push({ obj: letter, y, phase: i * 2 });
+      }
+      tree(g, -2.8, -2, 1.2);
+      tree(g, 2.8, 2.2, 0.8);
+    },
+  },
+};
 
-// Tandem: a desktop computer and the helper sitting next to it
-const tandem = island(18, 3, -12);
-box(tandem, 0x3d3a55, -0.9, 0.15, -0.8, 1.6, 0.3, 1.1);
-box(tandem, 0x3d3a55, -0.9, 0.6, -0.9, 0.4, 0.7, 0.3);
-box(tandem, 0x57537a, -0.9, 2.2, -0.9, 4.2, 2.7, 0.4);
-box(tandem, 0xe9f1ff, -0.9, 2.2, -0.68, 3.8, 2.3, 0.05, true);
-[0xe58f7b, 0x6fa8dc, 0xf7d774].forEach((c, i) => {
-  box(tandem, c, -2.2, 2.9 - i * 0.65, -0.63, 0.45, 0.4, 0.06, true);
-  box(tandem, 0x8b86b5, -0.5, 2.9 - i * 0.65, -0.63, 2.2, 0.14, 0.06, true);
-});
-const helper = new THREE.Group();
-box(helper, 0xf1e3c8, 0, 0.45, 0, 1, 0.7, 0.8);
-box(helper, 0xf1e3c8, 0, 1.25, 0, 1.2, 0.8, 0.9);
-box(helper, 0x23213a, 0, 1.25, 0.46, 0.95, 0.5, 0.04);
-[-0.22, 0.22].forEach(x => box(helper, 0xc8f060, x, 1.27, 0.5, 0.16, 0.2, 0.04, true));
-box(helper, 0x57537a, 0, 1.8, 0, 0.1, 0.35, 0.1);
-box(helper, 0xc8f060, 0, 2.05, 0, 0.24, 0.2, 0.24, true);
-helper.position.set(2.6, 0.1, 0.2);
-tandem.add(helper);
-floaters.push({ obj: helper, y: 0.1, phase: 2 });
-tree(tandem, -3.1, -2.8);
-tree(tandem, 3, -2.8, 0.8);
-
-// GrabPic: a giant camera watching a wall of photos
-const grab = island(2, -2, -30);
-box(grab, 0x3d3a55, -0.8, 1.5, 0, 3.4, 2.2, 1.6);
-box(grab, 0x57537a, -1.7, 2.85, 0, 1.1, 0.5, 1);
-const lens = mesh(grab, new THREE.CylinderGeometry(0.85, 0.85, 0.7, 20), 0x23213a, -0.6, 1.5, 1.1);
-lens.rotation.x = Math.PI / 2;
-const glass = mesh(grab, new THREE.CylinderGeometry(0.5, 0.5, 0.1, 20), 0x7fd6ff, -0.6, 1.5, 1.5, true);
-glass.rotation.x = Math.PI / 2;
-box(grab, 0x3d3a55, -0.8, 0.2, 0, 0.4, 0.4, 0.4);
-[0xf3a683, 0x8cc8f5, 0xf7d774, 0xd59bf0].forEach((c, i) => {
-  const x = 2.3 + (i % 2) * 0.2, y = 1 + i * 0.85, z = 1.2 - i * 0.6;
-  const card = new THREE.Group();
-  box(card, 0xfbf6ec, 0, 0, 0, 1.1, 1.3, 0.08);
-  box(card, c, 0, 0.12, 0.06, 0.85, 0.85, 0.04);
-  card.position.set(x, y, z);
-  grab.add(card);
-  floaters.push({ obj: card, y, phase: i * 1.3 });
-});
-tree(grab, -3, -2.5);
-
-// SkillSwap: two huts trading blocks
-const swap = island(-18, 1, -18);
-[[-2.3, 0x6fa8dc], [2.3, 0xe58f7b]].forEach(([x, roof]) => {
-  box(swap, 0xf1e3c8, x, 0.8, -0.6, 2, 1.6, 2);
-  box(swap, roof, x, 1.85, -0.6, 2.4, 0.5, 2.4);
-  box(swap, roof, x, 2.3, -0.6, 1.4, 0.4, 1.4);
-  box(swap, 0x5a3a2c, x, 0.55, 0.42, 0.55, 1.1, 0.08);
-});
-box(swap, 0xc9a06a, 0, 0.05, 1.2, 4.6, 0.1, 0.9);
-const orbit = new THREE.Group();
-orbit.position.set(0, 2.6, 0.6);
-box(orbit, 0xc8f060, 1.5, 0, 0, 0.6, 0.6, 0.6, true);
-box(orbit, 0xffb547, -1.5, 0, 0, 0.6, 0.6, 0.6, true);
-swap.add(orbit);
-spinners.push({ obj: orbit, speed: 0.9 });
-tree(swap, -3, 2.6, 0.8);
-tree(swap, 3, 2.6, 0.8);
-
-// SentinelDB: stacked database disks behind a low wall
-const db = island(-20, -3, -40);
-const disk = new THREE.CylinderGeometry(1.8, 1.8, 0.8, 24);
-const band = new THREE.CylinderGeometry(1.83, 1.83, 0.12, 24);
-for (let i = 0; i < 4; i++) {
-  mesh(db, disk, i % 2 ? 0x8b86b5 : 0x6f6a9c, 0, 0.45 + i * 0.95, -0.4);
-  mesh(db, band, 0xc8f060, 0, 0.92 + i * 0.95, -0.4, true);
+const { person, projects, more, skills, contact } = await ready;
+const stopsOnTheWay = [
+  { scene: 'cottage', says: person.says },
+  ...projects,
+  { scene: 'stall', says: more.says },
+  { scene: 'crates', says: skills.says },
+  { scene: 'mailbox', says: contact.says },
+];
+const places = [[0, 0, 0], [18, 3, -12], [2, -2, -30], [-18, 1, -18], [-20, -3, -40], [0, 2, -52], [14, 0, -66], [-4, 3, -84], [16, 0, -96]];
+// past the hand-placed ones, the path keeps winding away for as many projects as there are
+while (places.length < stopsOnTheWay.length) {
+  const n = places.length;
+  places.push([[-18, 2, 18][n % 3], [2, -2, 1][n % 3], places[n - 1][2] - 16]);
 }
-for (let x = -3; x <= 3; x += 1.2) box(db, 0xb9b2a4, x, 0.35, 2.8, 0.8, 0.7, 0.5);
-tree(db, 3, -2.6);
-
-// SplitShare: coins shared between friends around a table
-const split = island(0, 2, -52);
-box(split, 0xc9a06a, 0, 0.9, 0, 2.6, 0.25, 2.6);
-box(split, 0x7a4f35, 0, 0.4, 0, 0.5, 0.8, 0.5);
-const coin = new THREE.CylinderGeometry(0.4, 0.4, 0.14, 16);
-[[-0.6, -0.4, 5], [0.6, 0, 3], [-0.1, 0.7, 2]].forEach(([x, z, n]) => {
-  for (let i = 0; i < n; i++) mesh(split, coin, 0xffc94d, x, 1.1 + i * 0.16, z);
+const spots = [];
+const lines = [];
+const islands = stopsOnTheWay.map(({ scene: name, says, name: title }, i) => {
+  const { build, spot } = scenes[name] || scenes.crates;
+  const g = island(...places[i]);
+  build(g);
+  spots.push(new THREE.Vector3(spot[0], 0, spot[1]));
+  lines.push(says || title);
+  return g;
 });
-[[-2.4, 0, 0x6fa8dc], [2.4, 0, 0xe58f7b], [0, -2.4, 0xd59bf0], [0, 2.4, 0x66b35f]].forEach(([x, z, c]) => {
-  box(split, c, x, 0.75, z, 0.8, 1.1, 0.8);
-  box(split, 0xf2c9a0, x, 1.65, z, 0.7, 0.7, 0.7);
-});
-
-// smaller things: a market stall with one item per project
-const stall = island(14, 0, -66);
-[[-2.4, -1.4], [2, -1.4], [-2.4, 0.6], [2, 0.6]].forEach(([x, z]) => box(stall, 0x7a4f35, x, 1.5, z, 0.22, 3, 0.22));
-for (let i = 0; i < 6; i++) box(stall, i % 2 ? 0xfbf6ec : 0xe58f7b, -2.45 + i * 0.9, 3.1, -0.3, 0.9, 0.3, 2.9);
-box(stall, 0xc9a06a, -0.2, 0.6, 0.6, 4.6, 1.2, 0.9);
-box(stall, 0x6fa8dc, -1.7, 1.5, 0.6, 0.6, 0.6, 0.6);
-mesh(stall, new THREE.CylinderGeometry(0.34, 0.34, 0.65, 16), 0x8b86b5, -0.7, 1.52, 0.6);
-box(stall, 0xf7d774, 0.3, 1.5, 0.6, 0.65, 0.6, 0.5);
-[-0.13, 0.13].forEach(x => box(stall, 0x23213a, 0.3 + x, 1.58, 0.87, 0.09, 0.12, 0.04));
-box(stall, 0xd59bf0, 1.3, 1.36, 0.6, 0.8, 0.3, 0.4);
-tree(stall, -3.2, -2.9);
-tree(stall, 3.2, 2.4, 0.8);
-
-// skills: a garden of crates
-const skill = island(-4, 3, -84);
-const crate = [0x6fa8dc, 0xe58f7b, 0xf7d774, 0xd59bf0, 0xc8f060];
-[[-2, 0, 3], [-0.6, -1.2, 4], [0.8, 0, 2], [2.2, -1, 1], [0.2, 1.6, 1]].forEach(([x, z, n], i) => {
-  for (let j = 0; j < n; j++) box(skill, crate[(i + j) % crate.length], x, 0.55 + j * 1.1, z, 1, 1, 1);
-});
-tree(skill, -3, 2.4);
-tree(skill, 3, 2.2, 1.2);
-
-// contact: a mailbox with letters rising out
-const mail = island(16, 0, -96);
-box(mail, 0x7a4f35, 0, 0.8, 0, 0.35, 1.6, 0.35);
-box(mail, 0xc9574f, 0, 2.1, 0, 2.2, 1.2, 1.4);
-box(mail, 0x23213a, 0, 2.3, 0.72, 1.4, 0.15, 0.05);
-box(mail, 0xffc94d, 1.2, 2.8, 0, 0.12, 1, 0.12);
-box(mail, 0xffc94d, 1.45, 3.15, 0, 0.55, 0.35, 0.08);
-for (let i = 0; i < 3; i++) {
-  const y = 3.4 + i * 0.8;
-  const letter = box(mail, 0xfbf6ec, -1 + i * 0.7, y, 0.3, 0.8, 0.5, 0.08);
-  floaters.push({ obj: letter, y, phase: i * 2 });
-}
-tree(mail, -2.8, -2, 1.2);
-tree(mail, 2.8, 2.2, 0.8);
 
 /* ---------- requests travelling between islands ---------- */
-const islands = [home, tandem, grab, swap, db, split, stall, skill, mail];
 const packets = [];
 for (let i = 0; i < islands.length - 1; i++) {
   const a = islands[i].position, b = islands[i + 1].position;
@@ -533,17 +594,13 @@ box(me, 0xc68a62, 0, 1.45, 0, 0.6, 0.56, 0.54);
 box(me, 0x23213a, 0, 1.79, -0.03, 0.68, 0.2, 0.62);
 [-0.14, 0.14].forEach(x => box(me, 0x23213a, x, 1.48, 0.28, 0.09, 0.11, 0.04));
 scene.add(me);
-// where the traveller stands on each island, chosen to stay clear of the buildings
-const spots = [[0.6, 2.6], [0.2, 2.4], [1, 2.8], [0, 2.6], [-2.8, 1.6], [2.8, 2.6], [0, 2.6], [1.6, 2.8], [0.4, 2.6]]
-  .map(([x, z]) => new THREE.Vector3(x, 0, z));
 const from = new THREE.Vector3();
 const to = new THREE.Vector3();
 const bubble = document.getElementById('bubble');
 const head = new THREE.Vector3();
-const lines = ['hi! poke me', 'may I?', 'say cheese', 'wanna swap?', 'saved to disk', 'all square', 'just looking?', 'my toolbox', 'say hi!'];
 
 // a click or tap on the traveller makes them jump
-const pokes = ['hey!', 'wheee', 'again!', 'that tickles', 'ship it'];
+const pokes = person.pokes?.length ? person.pokes : ['hey!'];
 const poke = { count: 0, start: -9, until: 0 };
 const ray = new THREE.Raycaster();
 const spot = new THREE.Vector2();
@@ -591,19 +648,20 @@ function moveTraveller(i, t, time) {
 let seed = 7;
 const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const clouds = [];
-for (let i = 0; i < 32; i++) {
+const depth = 44 - places[islands.length - 1][2];
+for (let i = 0; i < Math.round(depth * 0.23); i++) {
   const c = new THREE.Group();
   box(c, 0xf6dcd8, 0, 0, 0, 4, 1, 2, true);
   box(c, 0xf6dcd8, 0.6, 0.8, 0, 2, 0.8, 1.6, true);
-  c.position.set(rand() * 100 - 50, rand() * 24 - 16, -rand() * 140 + 5);
+  c.position.set(rand() * 100 - 50, rand() * 24 - 16, -rand() * depth + 5);
   if (islands.some(s => Math.hypot(s.position.x - c.position.x, s.position.z - c.position.z) < 9)) continue;
   scene.add(c);
   clouds.push(c);
 }
 
 /* ---------- day and night, from the server's clock ---------- */
-// Everyone sees the sky at this place, wherever they visit from. Change it to move the sun.
-const TIME_ZONE = 'Asia/Kolkata';
+// Everyone sees the sky at this place, wherever they visit from. It is set in content.json.
+const TIME_ZONE = person.timeZone;
 
 const look = (sky, above, below, fill, light, power, cloud, stars, lamp) =>
   ({ sky, above, below, fill, light, power, cloud, stars, lamp });
@@ -626,7 +684,7 @@ scene.add(camera);
 
 const lamp = new THREE.PointLight(0xffc36b, 0, 14, 1.5);
 lamp.position.set(0.4, 1.8, 2);
-home.add(lamp);
+islands[0].add(lamp);
 const cloudMaterial = mat(0xf6dcd8, true);
 cloudMaterial.color.set(0x000000);
 
