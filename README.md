@@ -35,4 +35,4 @@ because browsers won't load `content.json` that way.
 
 ## Deploy
 
-Copy `index.html`, `content.json`, `preview.jpg` and `models/` to the web server.
+Copy `index.html`, `content.json`, `preview.jpg`, `robots.txt` and `models/` to the web server.
