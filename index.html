@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shubham Kumar Bind · backend developer</title>
 <meta name="description" content="Backend developer. Go, C++, PostgreSQL and AWS.">
+<meta name="theme-color" content="#2b2457">
+<link rel="canonical" href="https://shubhambind.website/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shubhambind.website/">
+<meta property="og:title" content="Shubham Kumar Bind, backend developer">
+<meta property="og:description" content="A little floating world of the things I've built. Go, C++, PostgreSQL and AWS.">
+<meta property="og:image" content="https://shubhambind.website/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A cottage on a floating pixel island, with more islands behind it">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%2317142b' d='M3 1h10v4H3z'/%3E%3Cpath fill='%23c68a62' d='M3 4h10v6H3z'/%3E%3Cpath fill='%2317142b' d='M5 6h2v2H5zM9 6h2v2H9z'/%3E%3Cpath fill='%23c8f060' d='M2 10h12v5H2z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -81,6 +93,23 @@ ul.tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin-top
 .btn:active { transform: translateY(4px); box-shadow: none; }
 h3 { font: 500 17px var(--pixel); margin-top: 16px; }
 h3 + ul.tags { margin-top: 6px; }
+.code { display: inline-block; margin-top: 18px; font: 500 17px var(--pixel); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.code:hover { background: var(--lime); }
+.shelf { list-style: none; margin-top: 14px; }
+.shelf li { border-top: 2px dashed var(--line); }
+.shelf a { display: block; padding: 10px 6px; margin-inline: -6px; text-decoration: none; border-radius: 7px; }
+.shelf a:hover { background: var(--lime); }
+.shelf b { font: 500 19px var(--pixel); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.shelf i { float: right; font-style: normal; font-size: 13px; line-height: 24px; }
+.shelf span { display: block; font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
+.shelf a:hover span { color: var(--ink); }
+.sun { margin-top: 22px; padding-top: 14px; border-top: 2px dashed var(--line); }
+.sun[hidden], .live[hidden] { display: none; }
+.sun div { display: flex; justify-content: space-between; min-height: 24px; font-size: 14px; color: var(--ink-soft); }
+.sun input { display: block; width: 100%; height: 28px; accent-color: var(--ink); cursor: grab; }
+.live { font: inherit; color: var(--ink); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.keys { font-size: 14px; margin-top: 6px; }
+@media (hover: none) { .keys { display: none; } }
 footer { font-size: 13px; color: var(--ink-soft); margin-top: 22px; }
 
 @media (max-width: 760px) {
@@ -95,6 +124,7 @@ footer { font-size: 13px; color: var(--ink-soft); margin-top: 22px; }
 </style>
 </head>
 <body>
+<noscript><style>#loader { display: none; }</style></noscript>
 
 <div id="loader" role="status">loading world…</div>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -104,7 +134,7 @@ footer { font-size: 13px; color: var(--ink-soft); margin-top: 22px; }
 
 <nav aria-label="Sections">
   <a href="#home">home</a>
-  <a href="#grabpic">work</a>
+  <a href="#tandem">work</a>
   <a href="#skills">skills</a>
   <a href="#contact">contact</a>
 </nav>
@@ -117,25 +147,41 @@ footer { font-size: 13px; color: var(--ink-soft); margin-top: 22px; }
       <h1>hey, i'm Shubham.</h1>
       <p>I build the parts of software most people never see: the databases, the APIs and the infrastructure that keeps everything running.</p>
       <div class="btns">
-        <a class="btn primary" href="#grabpic">see my work</a>
+        <a class="btn primary" href="#tandem">see my work</a>
         <a class="btn" href="mailto:shubhambind2004@gmail.com">email me</a>
+      </div>
+      <div class="sun" id="sun" hidden>
+        <div><label for="hour">drag to move the sun</label><button class="live" id="live" type="button" hidden>back to now</button></div>
+        <input id="hour" type="range" min="0" max="23.75" step="0.25">
+        <p class="keys">Use the left and right arrow keys to hop between islands.</p>
       </div>
     </div>
   </section>
 
+  <section id="tandem">
+    <article class="card">
+      <p class="kicker">01 · Dec 2026 to now</p>
+      <h2>Tandem</h2>
+      <p>A desktop agent for Windows that asks before it acts and can undo what it did. It is an early preview: it sorts your Downloads folder once you approve the list, and plans other tasks with a model you choose.</p>
+      <ul class="tags"><li>Rust</li><li>Tauri</li><li>React</li><li>Local AI models</li></ul>
+      <a class="code" href="https://github.com/Versus04/Tandem" target="_blank" rel="noopener">Tandem on GitHub</a>
+    </article>
+  </section>
+
   <section id="grabpic">
     <article class="card">
-      <p class="kicker">01 · Apr 2026</p>
+      <p class="kicker">02 · Apr 2026</p>
       <h2>GrabPic</h2>
       <p>A live AI face recognition platform. Upload many images, then match faces in real time using AWS Rekognition and S3.</p>
       <div class="stat"><b>100+</b><span>real images handled on day one</span></div>
       <ul class="tags"><li>Go</li><li>AWS Rekognition</li><li>Amazon S3</li><li>REST API</li></ul>
+      <a class="code" href="https://github.com/Versus04/grab-pic" target="_blank" rel="noopener">GrabPic on GitHub</a>
     </article>
   </section>
 
   <section id="skillswap">
     <article class="card">
-      <p class="kicker">02 · Feb 2026 to now</p>
+      <p class="kicker">03 · Feb 2026 to now</p>
       <h2>SkillSwap</h2>
       <p>A Go REST backend with separate auth, profile, swipe and match services, JWT refresh token rotation, and an optional Android client.</p>
       <div class="stat"><b>~40%</b><span>lower latency through PostgreSQL indexing</span></div>
@@ -145,7 +191,7 @@ footer { font-size: 13px; color: var(--ink-soft); margin-top: 22px; }
 
   <section id="sentineldb">
     <article class="card">
-      <p class="kicker">03 · Jan to Mar 2025</p>
+      <p class="kicker">04 · Jan to Mar 2025</p>
       <h2>SentinelDB</h2>
       <p>A concurrent key-value store written from scratch: WAL durability, LSM-tree storage with compaction, snapshot recovery and 100 parallel clients.</p>
       <div class="stat"><b>~9,100</b><span>GET operations per second under load</span></div>
@@ -155,12 +201,25 @@ footer { font-size: 13px; color: var(--ink-soft); margin-top: 22px; }
 
   <section id="splitshare">
     <article class="card">
-      <p class="kicker">04 · Aug to Oct 2024</p>
+      <p class="kicker">05 · Aug to Oct 2024</p>
       <h2>SplitShare</h2>
       <p>A serverless backend for real-time shared expenses, with a graph algorithm that simplifies who owes whom.</p>
       <div class="stat"><b>~60%</b><span>fewer settlement transactions</span></div>
       <ul class="tags"><li>AWS AppSync</li><li>DynamoDB</li><li>Lambda</li><li>Kotlin</li></ul>
     </article>
+  </section>
+
+  <section id="more">
+    <div class="card">
+      <h2>smaller things</h2>
+      <p>Built to find out how something works.</p>
+      <ul class="shelf">
+        <li><a href="https://github.com/Versus04/situp" target="_blank" rel="noopener"><i>Go</i><b>situp</b><span>A concurrent web crawler with a TF-IDF search engine on top</span></a></li>
+        <li><a href="https://github.com/Versus04/TinyDB" target="_blank" rel="noopener"><i>C++</i><b>TinyDB</b><span>An in-memory SQL database with its own parser</span></a></li>
+        <li><a href="https://github.com/Versus04/emotion-xai" target="_blank" rel="noopener"><i>Python</i><b>EmotionAI-X</b><span>Real-time facial expression estimation from a webcam</span></a></li>
+        <li><a href="https://github.com/Versus04/url-shortner" target="_blank" rel="noopener"><i>Go</i><b>URL shortener</b><span>Short links using only the Go standard library</span></a></li>
+      </ul>
+    </div>
   </section>
 
   <section id="skills">
@@ -213,7 +272,7 @@ footer { font-size: 13px; color: var(--ink-soft); margin-top: 22px; }
   const spy = new IntersectionObserver(entries => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
-      const id = ['skillswap', 'sentineldb', 'splitshare'].includes(e.target.id) ? 'grabpic' : e.target.id;
+      const id = ['grabpic', 'skillswap', 'sentineldb', 'splitshare', 'more'].includes(e.target.id) ? 'tandem' : e.target.id;
       links.forEach(a => a.classList.toggle('on', a.hash === '#' + id));
     }
   }, { rootMargin: '-50% 0px -50% 0px' });
@@ -228,6 +287,19 @@ footer { font-size: 13px; color: var(--ink-soft); margin-top: 22px; }
     }
   });
   document.querySelectorAll('.card').forEach(c => { c.classList.add('hidden'); reveal.observe(c); });
+
+  // left and right arrows hop to the neighbouring island
+  const stopsList = [...document.querySelectorAll('section')];
+  addEventListener('keydown', e => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest('input')) return;
+    const middle = s => Math.abs(s.getBoundingClientRect().top + s.offsetHeight / 2 - innerHeight / 2);
+    const now = stopsList.reduce((a, b) => middle(b) < middle(a) ? b : a);
+    const next = stopsList[stopsList.indexOf(now) + step];
+    if (!next) return;
+    e.preventDefault();
+    next.scrollIntoView({ block: 'center' });
+  });
 
   const progress = document.getElementById('progress');
   const track = () => {
@@ -317,8 +389,31 @@ box(home, 0xc8f060, 2.2, 1.05, 1.2, 0.9, 0.65, 0.1, true);
 tree(home, -3, 1.8);
 tree(home, 2.8, -2.6, 1.3);
 
+// Tandem: a desktop computer and the helper sitting next to it
+const tandem = island(18, 3, -12);
+box(tandem, 0x3d3a55, -0.9, 0.15, -0.8, 1.6, 0.3, 1.1);
+box(tandem, 0x3d3a55, -0.9, 0.6, -0.9, 0.4, 0.7, 0.3);
+box(tandem, 0x57537a, -0.9, 2.2, -0.9, 4.2, 2.7, 0.4);
+box(tandem, 0xe9f1ff, -0.9, 2.2, -0.68, 3.8, 2.3, 0.05, true);
+[0xe58f7b, 0x6fa8dc, 0xf7d774].forEach((c, i) => {
+  box(tandem, c, -2.2, 2.9 - i * 0.65, -0.63, 0.45, 0.4, 0.06, true);
+  box(tandem, 0x8b86b5, -0.5, 2.9 - i * 0.65, -0.63, 2.2, 0.14, 0.06, true);
+});
+const helper = new THREE.Group();
+box(helper, 0xf1e3c8, 0, 0.45, 0, 1, 0.7, 0.8);
+box(helper, 0xf1e3c8, 0, 1.25, 0, 1.2, 0.8, 0.9);
+box(helper, 0x23213a, 0, 1.25, 0.46, 0.95, 0.5, 0.04);
+[-0.22, 0.22].forEach(x => box(helper, 0xc8f060, x, 1.27, 0.5, 0.16, 0.2, 0.04, true));
+box(helper, 0x57537a, 0, 1.8, 0, 0.1, 0.35, 0.1);
+box(helper, 0xc8f060, 0, 2.05, 0, 0.24, 0.2, 0.24, true);
+helper.position.set(2.6, 0.1, 0.2);
+tandem.add(helper);
+floaters.push({ obj: helper, y: 0.1, phase: 2 });
+tree(tandem, -3.1, -2.8);
+tree(tandem, 3, -2.8, 0.8);
+
 // GrabPic: a giant camera watching a wall of photos
-const grab = island(18, 3, -12);
+const grab = island(2, -2, -30);
 box(grab, 0x3d3a55, -0.8, 1.5, 0, 3.4, 2.2, 1.6);
 box(grab, 0x57537a, -1.7, 2.85, 0, 1.1, 0.5, 1);
 const lens = mesh(grab, new THREE.CylinderGeometry(0.85, 0.85, 0.7, 20), 0x23213a, -0.6, 1.5, 1.1);
@@ -338,7 +433,7 @@ box(grab, 0x3d3a55, -0.8, 0.2, 0, 0.4, 0.4, 0.4);
 tree(grab, -3, -2.5);
 
 // SkillSwap: two huts trading blocks
-const swap = island(2, -2, -30);
+const swap = island(-18, 1, -18);
 [[-2.3, 0x6fa8dc], [2.3, 0xe58f7b]].forEach(([x, roof]) => {
   box(swap, 0xf1e3c8, x, 0.8, -0.6, 2, 1.6, 2);
   box(swap, roof, x, 1.85, -0.6, 2.4, 0.5, 2.4);
@@ -356,7 +451,7 @@ tree(swap, -3, 2.6, 0.8);
 tree(swap, 3, 2.6, 0.8);
 
 // SentinelDB: stacked database disks behind a low wall
-const db = island(-18, 1, -18);
+const db = island(-20, -3, -40);
 const disk = new THREE.CylinderGeometry(1.8, 1.8, 0.8, 24);
 const band = new THREE.CylinderGeometry(1.83, 1.83, 0.12, 24);
 for (let i = 0; i < 4; i++) {
@@ -367,7 +462,7 @@ for (let x = -3; x <= 3; x += 1.2) box(db, 0xb9b2a4, x, 0.35, 2.8, 0.8, 0.7, 0.5
 tree(db, 3, -2.6);
 
 // SplitShare: coins shared between friends around a table
-const split = island(-20, -3, -40);
+const split = island(0, 2, -52);
 box(split, 0xc9a06a, 0, 0.9, 0, 2.6, 0.25, 2.6);
 box(split, 0x7a4f35, 0, 0.4, 0, 0.5, 0.8, 0.5);
 const coin = new THREE.CylinderGeometry(0.4, 0.4, 0.14, 16);
@@ -379,8 +474,21 @@ const coin = new THREE.CylinderGeometry(0.4, 0.4, 0.14, 16);
   box(split, 0xf2c9a0, x, 1.65, z, 0.7, 0.7, 0.7);
 });
 
+// smaller things: a market stall with one item per project
+const stall = island(14, 0, -66);
+[[-2.4, -1.4], [2, -1.4], [-2.4, 0.6], [2, 0.6]].forEach(([x, z]) => box(stall, 0x7a4f35, x, 1.5, z, 0.22, 3, 0.22));
+for (let i = 0; i < 6; i++) box(stall, i % 2 ? 0xfbf6ec : 0xe58f7b, -2.45 + i * 0.9, 3.1, -0.3, 0.9, 0.3, 2.9);
+box(stall, 0xc9a06a, -0.2, 0.6, 0.6, 4.6, 1.2, 0.9);
+box(stall, 0x6fa8dc, -1.7, 1.5, 0.6, 0.6, 0.6, 0.6);
+mesh(stall, new THREE.CylinderGeometry(0.34, 0.34, 0.65, 16), 0x8b86b5, -0.7, 1.52, 0.6);
+box(stall, 0xf7d774, 0.3, 1.5, 0.6, 0.65, 0.6, 0.5);
+[-0.13, 0.13].forEach(x => box(stall, 0x23213a, 0.3 + x, 1.58, 0.87, 0.09, 0.12, 0.04));
+box(stall, 0xd59bf0, 1.3, 1.36, 0.6, 0.8, 0.3, 0.4);
+tree(stall, -3.2, -2.9);
+tree(stall, 3.2, 2.4, 0.8);
+
 // skills: a garden of crates
-const skill = island(0, 2, -52);
+const skill = island(-4, 3, -84);
 const crate = [0x6fa8dc, 0xe58f7b, 0xf7d774, 0xd59bf0, 0xc8f060];
 [[-2, 0, 3], [-0.6, -1.2, 4], [0.8, 0, 2], [2.2, -1, 1], [0.2, 1.6, 1]].forEach(([x, z, n], i) => {
   for (let j = 0; j < n; j++) box(skill, crate[(i + j) % crate.length], x, 0.55 + j * 1.1, z, 1, 1, 1);
@@ -389,7 +497,7 @@ tree(skill, -3, 2.4);
 tree(skill, 3, 2.2, 1.2);
 
 // contact: a mailbox with letters rising out
-const mail = island(14, 0, -66);
+const mail = island(16, 0, -96);
 box(mail, 0x7a4f35, 0, 0.8, 0, 0.35, 1.6, 0.35);
 box(mail, 0xc9574f, 0, 2.1, 0, 2.2, 1.2, 1.4);
 box(mail, 0x23213a, 0, 2.3, 0.72, 1.4, 0.15, 0.05);
@@ -404,7 +512,7 @@ tree(mail, -2.8, -2, 1.2);
 tree(mail, 2.8, 2.2, 0.8);
 
 /* ---------- requests travelling between islands ---------- */
-const islands = [home, grab, swap, db, split, skill, mail];
+const islands = [home, tandem, grab, swap, db, split, stall, skill, mail];
 const packets = [];
 for (let i = 0; i < islands.length - 1; i++) {
   const a = islands[i].position, b = islands[i + 1].position;
@@ -426,13 +534,31 @@ box(me, 0x23213a, 0, 1.79, -0.03, 0.68, 0.2, 0.62);
 [-0.14, 0.14].forEach(x => box(me, 0x23213a, x, 1.48, 0.28, 0.09, 0.11, 0.04));
 scene.add(me);
 // where the traveller stands on each island, chosen to stay clear of the buildings
-const spots = [[0.6, 2.6], [1, 2.8], [0, 2.6], [-2.8, 1.6], [2.8, 2.6], [1.6, 2.8], [1.8, 1.8]]
+const spots = [[0.6, 2.6], [0.2, 2.4], [1, 2.8], [0, 2.6], [-2.8, 1.6], [2.8, 2.6], [0, 2.6], [1.6, 2.8], [0.4, 2.6]]
   .map(([x, z]) => new THREE.Vector3(x, 0, z));
 const from = new THREE.Vector3();
 const to = new THREE.Vector3();
 const bubble = document.getElementById('bubble');
 const head = new THREE.Vector3();
-const lines = ['hi!', 'say cheese', 'wanna swap?', 'saved to disk', 'all square', 'my toolbox', 'say hi!'];
+const lines = ['hi! poke me', 'may I?', 'say cheese', 'wanna swap?', 'saved to disk', 'all square', 'just looking?', 'my toolbox', 'say hi!'];
+
+// a click or tap on the traveller makes them jump
+const pokes = ['hey!', 'wheee', 'again!', 'that tickles', 'ship it'];
+const poke = { count: 0, start: -9, until: 0 };
+const ray = new THREE.Raycaster();
+const spot = new THREE.Vector2();
+function onTraveller(e) {
+  if (e.target.closest('.card, nav')) return false;
+  spot.set(e.clientX / canvas.clientWidth * 2 - 1, 1 - e.clientY / canvas.clientHeight * 2);
+  ray.setFromCamera(spot, camera);
+  return ray.ray.distanceSqToPoint(head.copy(me.position).setY(me.position.y + 1)) < 1.6;
+}
+addEventListener('click', e => {
+  if (!onTraveller(e)) return;
+  poke.start = time;
+  poke.until = performance.now() + 1600;
+  poke.count++;
+});
 
 function moveTraveller(i, t, time) {
   from.copy(islands[i].position).add(spots[i]);
@@ -445,8 +571,15 @@ function moveTraveller(i, t, time) {
   legs.forEach((leg, k) => leg.rotation.x = flying ? (k ? 0.6 : -0.6) : 0);
   if (!flying) me.position.y += Math.abs(Math.sin(time * 3)) * 0.08;
 
-  const here = Math.round(i + t);
-  if (bubble.textContent !== lines[here]) bubble.textContent = lines[here];
+  const jump = (time - poke.start) / 0.7;
+  if (!still.matches && jump < 1) {
+    me.position.y += Math.sin(jump * Math.PI) * 2;
+    me.rotation.y += jump * Math.PI * 2;
+  }
+
+  const poked = performance.now() < poke.until;
+  const line = poked ? pokes[(poke.count - 1) % pokes.length] : lines[Math.round(i + t)];
+  if (bubble.textContent !== line) bubble.textContent = line;
   head.copy(me.position);
   head.y += 2.3;
   head.project(camera);
@@ -458,11 +591,11 @@ function moveTraveller(i, t, time) {
 let seed = 7;
 const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const clouds = [];
-for (let i = 0; i < 26; i++) {
+for (let i = 0; i < 32; i++) {
   const c = new THREE.Group();
   box(c, 0xf6dcd8, 0, 0, 0, 4, 1, 2, true);
   box(c, 0xf6dcd8, 0.6, 0.8, 0, 2, 0.8, 1.6, true);
-  c.position.set(rand() * 100 - 50, rand() * 24 - 16, -rand() * 110 + 5);
+  c.position.set(rand() * 100 - 50, rand() * 24 - 16, -rand() * 140 + 5);
   if (islands.some(s => Math.hypot(s.position.x - c.position.x, s.position.z - c.position.z) < 9)) continue;
   scene.add(c);
   clouds.push(c);
@@ -532,7 +665,7 @@ async function syncClock() {
 }
 const clockFormat = new Intl.DateTimeFormat('en-GB', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 // add ?hour=13 to the address to preview any time of day
-const preview = parseFloat(new URLSearchParams(location.search).get('hour'));
+let preview = parseFloat(new URLSearchParams(location.search).get('hour'));
 function tick() {
   let text = clockFormat.format(Date.now() + serverOffset);
   if (preview >= 0 && preview < 24) {
@@ -544,7 +677,15 @@ function tick() {
   const clock = document.getElementById('clock');
   clock.textContent = `it's ${text} here, ${hour >= 6 && hour < 19 ? 'daytime' : 'night'}`;
   clock.hidden = false;
+  slider.value = hour;
+  slider.setAttribute('aria-valuetext', text);
+  live.hidden = !(preview >= 0 && preview < 24);
 }
+const slider = document.getElementById('hour');
+const live = document.getElementById('live');
+slider.addEventListener('input', () => { preview = slider.valueAsNumber; tick(); });
+live.addEventListener('click', () => { preview = NaN; tick(); slider.focus(); });
+document.getElementById('sun').hidden = false;
 tick();
 syncClock().then(tick);
 setInterval(tick, 60000);
@@ -593,6 +734,7 @@ const pointer = { x: 0, y: 0 };
 addEventListener('pointermove', e => {
   pointer.x = e.clientX / innerWidth - 0.5;
   pointer.y = e.clientY / innerHeight - 0.5;
+  document.body.style.cursor = onTraveller(e) ? 'pointer' : '';
 });
 
 resize();
