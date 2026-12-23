@@ -1,0 +1,38 @@
+# Portfolio
+
+The site at [shubhambind.website](https://shubhambind.website). There is no build step: `index.html` draws the page and the
+3D islands from `content.json`.
+
+## Change what it says
+
+Edit `content.json`. Numbers, navigation, islands and the path between them follow from it.
+
+- **Add a project:** add an entry to `projects`. `id` must be unique and not `home`, `more`, `skills` or `contact`.
+  `stat`, `repo` and `says` are optional. `repo` is the repository's name on GitHub.
+- **Pick its island:** set `scene` to `computer`, `camera`, `huts`, `database`, `table`, `stall`, `crates`, `mailbox` or
+  `cottage`. To draw a new one, add it to `scenes` in `index.html`.
+- **Add a smaller project without editing anything:** give the repository the topic `portfolio` on GitHub. Its name,
+  description and language appear on the "smaller things" island.
+
+"Updated 3 days ago", languages and the last code push come from GitHub when the page opens. If GitHub can't be reached,
+the page shows without them.
+
+## Change the 3D models
+
+The islands and the traveller are made in Blender by the scripts in `blender/`: `cottage.py` for home, `landmarks.py` for
+the rest, `traveller.py`, and shared pieces in `kit.py`. After editing one, run `bash blender/build.sh` to rebuild
+`models/`, or name the ones that changed: `bash blender/build.sh huts stall`. Where the traveller stands, the night lights
+and the moving pieces are set in `dressed` in `index.html`.
+
+If a model can't load, the page draws a simpler island instead. Add `?plain` to see those.
+
+## Run it
+
+    python3 -m http.server
+
+Open <http://localhost:8000>. Add `?hour=22` to preview another time of day. Opening the file directly doesn't work,
+because browsers won't load `content.json` that way.
+
+## Deploy
+
+Copy `index.html`, `content.json`, `preview.jpg` and `models/` to the web server.
