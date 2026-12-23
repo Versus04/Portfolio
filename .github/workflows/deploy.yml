@@ -1,0 +1,51 @@
+name: Deploy
+
+# Copies the site to the web server whenever main changes. "Run workflow" on the Actions tab does it by hand.
+on:
+  push:
+    branches: [main]
+    paths: [index.html, content.json, preview.jpg, robots.txt, 'models/**', .github/workflows/deploy.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: deploy # one at a time, and never stopped halfway
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production # holds the key, and only lets main use it
+      url: https://shubhambind.website
+    env:
+      SITE: index.html content.json preview.jpg robots.txt models
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check content.json is valid
+        run: python3 -m json.tool content.json > /dev/null
+
+      - name: Copy the site to the server
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          DEPLOY_HOST_KEY: ${{ vars.DEPLOY_HOST_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key)
+          printf '%s\n' "$DEPLOY_HOST_KEY" > ~/.ssh/known_hosts
+          # Compares contents, so unchanged models keep their date and stay in visitors' caches.
+          # --delete only reaches inside models/. The key can write to the site's folder and nothing else.
+          rsync -rcz --chmod=D755,F644 --delete-after --delay-updates --itemize-changes \
+            -e 'ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20' \
+            $SITE deploy@shubhambind.website:
+
+      - name: Check the live site matches
+        run: |
+          for file in $(find $SITE -type f); do
+            curl -fsS --retry 3 --retry-all-errors "https://shubhambind.website/$file" | cmp - "$file"
+          done
+          echo "Everything on the live site matches this commit."
