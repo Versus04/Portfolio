@@ -35,4 +35,9 @@ because browsers won't load `content.json` that way.
 
 ## Deploy
 
-Copy `index.html`, `content.json`, `preview.jpg`, `robots.txt` and `models/` to the web server.
+Merging or pushing to `main` deploys by itself: `.github/workflows/deploy.yml` copies `index.html`, `content.json`,
+`preview.jpg`, `robots.txt` and `models/` to the web server, then checks that the live site matches. To add another file to
+the site, add it to `SITE` and `paths` there. To deploy again by hand, choose Deploy on the Actions tab, then Run workflow.
+
+To undo a deploy, revert the commit on `main`. The key lives in the repository's `production` environment. It belongs to the
+server's `deploy` user and can only write to the site's folder.
