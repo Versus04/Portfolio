@@ -315,13 +315,106 @@ footer { font-size: 13px; color: var(--ink-soft); margin-top: 22px; }
   }
 </script>
 
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
+
+// Models made in Blender (see blender/). Where one can't load, the page draws a simpler island instead.
+const GLOWS = { glow_window: 0xffa53d, glow_bulb: 0xffb95c, glow_lime: 0xb4e63c, glow_cyan: 0x3fc4f5, glow_screen: 0x8fa4d8 };
+async function openModels() {
+  const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
+    import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]);
+  const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const glowing = new Set();
+  const files = new Map();
+  async function load(name) {
+    const model = await gltf.loadAsync(`models/${name}.glb`);
+    model.scene.traverse(o => {
+      if (!o.isMesh) return;
+      const kind = o.material.name;
+      const lit = kind in GLOWS;
+      o.castShadow = !lit && kind !== 'water' && name !== 'cloud';
+      o.receiveShadow = !lit;
+      if (o.isSkinnedMesh) o.frustumCulled = false;
+      else o.material.shadowSide = THREE.FrontSide; // their unseen back faces were left out
+      if (lit) { o.material.emissive.set(GLOWS[kind]); glowing.add(o.material); }
+      if (kind === 'water') Object.assign(o.material, { roughness: 0.25, transparent: true, opacity: 0.88 });
+    });
+    // in a group of its own, because compression keeps each model's size and offset on the model itself
+    model.part = part => new THREE.Group().add(model.scene.getObjectByName(part).clone());
+    return model;
+  }
+  const open = name => {
+    if (!files.has(name)) files.set(name, load(name));
+    return files.get(name);
+  };
+  const [cottage, traveller] = await Promise.all([open('cottage'), open('traveller')]);
+  return { open, cottage, traveller, glowing };
+}
+const models = new URLSearchParams(location.search).has('plain') ? null
+  : await openModels().catch(error => { console.warn('Using the simple islands:', error.message); return null; });
+
+// How each Blender island is used: where the traveller stands, where its lamp hangs at night, soft halos
+// [color, x, y, z, size, strength], and the pieces that move: at [x, y, z], bobbing unless they spin.
+const WARM = 0xffa040, GREEN = 0xb4e63c, SKY = 0x3fc4f5;
+const dressed = {
+  cottage: {
+    spot: [0.6, 2.6], lamp: [0.4, 1.8, 2],
+    halos: [[WARM, 0.12, 1.3, 0.75, 2.6, 0.5], [WARM, 1.15, 1.3, -0.9, 2.4, 0.45], [WARM, -0.62, 1.46, 0.75, 1.8, 0.8], [GREEN, 2.2, 1.56, 1.35, 2.6, 0.35],
+      ...[[1.65, 1.8, 0.63], [2.05, 1.65, 0.71], [2.45, 1.62, 0.8], [2.85, 1.7, 0.88], [3.25, 1.95, 0.96]].map(p => [WARM, ...p, 0.8, 0.6])],
+  },
+  computer: {
+    spot: [0.9, 2.75], lamp: [0, 2.4, 2.2], light: 0xc4d4ff,
+    halos: [[0x8fa8ff, -0.9, 2.5, 0.2, 5.5, 0.3]],
+    moves: { helper: { at: [1.8, 0.45, 0.55] } },
+  },
+  camera: {
+    spot: [1, 2.85], lamp: [0.9, 2.6, 2.6],
+    halos: [[SKY, -0.7, 1.65, 2.1, 3, 0.55], [WARM, -0.7, 3.1, 0.8, 2.4, 0.4]],
+    moves: {
+      card0: { at: [2, 1.3, 1.75], turn: 0.4, size: 0.85 }, card1: { at: [3.2, 1.35, 1.1], turn: 0.4, size: 0.85 },
+      card2: { at: [2.2, 2.35, -0.35], turn: 0.4, size: 0.85 }, card3: { at: [3.4, 2.4, -1], turn: 0.4, size: 0.85 },
+    },
+  },
+  huts: {
+    spot: [0, 2.65], lamp: [0, 2, 1.6],
+    halos: [[WARM, -1.8, 1, 0.4, 1.9, 0.5], [WARM, 2.8, 1, 0.4, 1.9, 0.5], [WARM, -1.1, 1, -0.8, 1.7, 0.4], [GREEN, 0, 0.6, -0.4, 2.6, 0.5]],
+    moves: { orbit: { at: [0, 1.25, -0.4], spin: 0.9, size: 0.55 } },
+  },
+  database: {
+    spot: [0.1, 2.6], lamp: [0.1, 2.2, 3],
+    halos: [[WARM, -0.95, 1.8, 3.3, 2, 0.75], [WARM, 1.05, 1.8, 3.3, 2, 0.75], [GREEN, -0.7, 5, -0.8, 3, 0.65], [GREEN, -0.4, 2.3, 1.2, 5, 0.18]],
+  },
+  table: {
+    spot: [2.8, 2.7], lamp: [0.4, 2.6, 0.9],
+    halos: Array.from({ length: 5 }, (_, i) => [WARM, -2.6 + i * 1.33, 2.6 - 0.5 * Math.sin((i + 0.5) / 5 * Math.PI), -1.1, 1.1, 0.6]),
+  },
+  stall: {
+    spot: [0, 2.75], lamp: [-0.2, 2.1, 2],
+    halos: Array.from({ length: 4 }, (_, i) => [WARM, -1.9 + i * 1.15, 2.2, 1.2, 1.2, 0.55]),
+  },
+  crates: {
+    spot: [1.6, 2.8], lamp: [0.8, 2.6, 2.2],
+    halos: [[SKY, 2.6, 4.9, -1.2, 2.2, 0.5], [WARM, 2.5, 5.5, -1.8, 1.4, 0.8]],
+    moves: { load: { at: [2.5, 1.9, 0.85] } },
+  },
+  mailbox: {
+    spot: [0.5, 2.65], lamp: [1.8, 2.3, 2.4],
+    halos: [[WARM, 3.35, 2.3, 1.85, 3, 0.8]],
+    moves: { letter0: { at: [-0.5, 4.1, 0.8], turn: 0.3 }, letter1: { at: [0.45, 4.8, 0.5], turn: 0.5 }, letter2: { at: [-0.25, 5.5, 0.3], turn: 0.2 } },
+  },
+};
 
 const canvas = document.getElementById('world');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 500);
@@ -329,7 +422,8 @@ const hemi = new THREE.HemisphereLight(0xd9ccff, 0x6b4a3a, 1.6);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffd2a1, 2.2);
 sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.normalBias = 0.03;
 Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14 });
 scene.add(sun, sun.target);
 
@@ -363,14 +457,16 @@ const floaters = [];
 function island(x, y, z) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
+  scene.add(g);
+  floaters.push({ obj: g, y, phase: floaters.length * 1.7 });
+  return g;
+}
+function plainGround(g) {
   box(g, 0x8fbf4a, 0, -0.25, 0, 8, 0.5, 8);
   box(g, 0x9a6a48, 0, -1.1, 0, 7.4, 1.2, 7.4);
   box(g, 0x7d5340, 0, -2.2, 0, 5.4, 1, 5.4);
   box(g, 0x654234, 0, -3.1, 0, 3.2, 0.8, 3.2);
   box(g, 0x523529, 0.3, -3.9, -0.2, 1.4, 0.8, 1.4);
-  scene.add(g);
-  floaters.push({ obj: g, y, phase: floaters.length * 1.7 });
-  return g;
 }
 function tree(g, x, z, s = 1) {
   box(g, 0x7a4f35, x, 0.5 * s, z, 0.3 * s, s, 0.3 * s);
@@ -562,12 +658,69 @@ while (places.length < stopsOnTheWay.length) {
   const n = places.length;
   places.push([[-18, 2, 18][n % 3], [2, -2, 1][n % 3], places[n - 1][2] - 16]);
 }
+/* ---------- Blender islands, which pop in as they arrive ---------- */
+const nightGlow = []; // [sprite, strength]: soft halos that fade in after dark
+const arrivals = [];
+let haloMap;
+function halo(g, color, x, y, z, size, strength) {
+  if (!haloMap) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const ctx = c.getContext('2d');
+    const fade = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    fade.addColorStop(0, 'rgba(255,255,255,1)');
+    fade.addColorStop(0.3, 'rgba(255,255,255,.35)');
+    fade.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = fade;
+    ctx.fillRect(0, 0, 64, 64);
+    haloMap = new THREE.CanvasTexture(c);
+  }
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloMap, color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+  s.position.set(x, y, z);
+  s.scale.setScalar(size);
+  g.add(s);
+  nightGlow.push([s, strength]);
+  return s;
+}
+async function dress(g, name, i) {
+  const { halos, moves = {} } = dressed[name];
+  if (name === 'cottage') {
+    g.add(models.cottage.part('home'), models.cottage.part('water'));
+  } else {
+    g.visible = false;
+    try {
+      const model = await models.open(name);
+      g.add(model.part('island'));
+      for (const [part, { at, spin, turn = 0, size = 1 }] of Object.entries(moves)) {
+        const obj = model.part(part);
+        obj.position.set(...at);
+        obj.rotation.y = turn;
+        obj.scale.setScalar(size);
+        g.add(obj);
+        if (spin) spinners.push({ obj, speed: spin });
+        else floaters.push({ obj, y: at[1], phase: at[1] * 2.6 });
+      }
+    } catch (error) {
+      console.warn(`Drawing the simple ${name} island:`, error.message);
+      plainGround(g);
+      scenes[name].build(g);
+    }
+    g.visible = true;
+    arrivals.push({ g, start: performance.now() + (i % 4) * 90 });
+  }
+  halos.forEach(h => halo(g, ...h));
+  await null; // home is ready before the clock below is, so let the rest of the page run first
+  tick(); // light the new arrival for the current hour
+}
+
 const spots = [];
 const lines = [];
 const islands = stopsOnTheWay.map(({ scene: name, says, name: title }, i) => {
-  const { build, spot } = scenes[name] || scenes.crates;
+  if (!scenes[name]) name = 'crates';
   const g = island(...places[i]);
-  build(g);
+  const { spot } = models ? dressed[name] : scenes[name];
+  if (models) dress(g, name, i);
+  else { plainGround(g); scenes[name].build(g); }
   spots.push(new THREE.Vector3(spot[0], 0, spot[1]));
   lines.push(says || title);
   return g;
@@ -580,20 +733,40 @@ for (let i = 0; i < islands.length - 1; i++) {
   const mid = a.clone().lerp(b, 0.5);
   mid.y += 6;
   const curve = new THREE.QuadraticBezierCurve3(a.clone(), mid, b.clone());
-  curve.getPoints(30).forEach(p => box(scene, 0xfbf6ec, p.x, p.y, p.z, 0.16, 0.16, 0.16, true));
+  // with the Blender islands the path stops short of the shore, so it never crosses a building or a face
+  const clear = p => models ? Math.min(...[a, b].map(end => Math.hypot(p.x - end.x, p.z - end.z))) - 8 : 9;
+  curve.getPoints(30).filter(p => clear(p) > 0).forEach(p => box(scene, 0xfbf6ec, p.x, p.y, p.z, 0.16, 0.16, 0.16, true));
   for (let k = 0; k < 2; k++) {
-    packets.push({ obj: box(scene, 0xc8f060, 0, 0, 0, 0.5, 0.5, 0.5, true), curve, offset: k / 2 });
+    packets.push({ obj: box(scene, 0xc8f060, 0, 0, 0, 0.5, 0.5, 0.5, true), curve, clear, offset: k / 2 });
   }
 }
 
 /* ---------- the little traveller who follows your scroll ---------- */
 const me = new THREE.Group();
-const legs = [-0.18, 0.18].map(x => box(me, 0x23213a, x, 0.22, 0, 0.26, 0.44, 0.3));
+const legs = models ? [] : [-0.18, 0.18].map(x => box(me, 0x23213a, x, 0.22, 0, 0.26, 0.44, 0.3));
+if (!models) {
 box(me, 0xc8f060, 0, 0.8, 0, 0.72, 0.72, 0.44);
 box(me, 0xc68a62, 0, 1.45, 0, 0.6, 0.56, 0.54);
 box(me, 0x23213a, 0, 1.79, -0.03, 0.68, 0.2, 0.62);
 [-0.14, 0.14].forEach(x => box(me, 0x23213a, x, 1.48, 0.28, 0.09, 0.11, 0.04));
+}
 scene.add(me);
+let mixer, playing;
+const faceLight = new THREE.PointLight(0xffd9a8, 0, 4.5, 1.2); // keeps the face readable after dark
+const clips = {};
+if (models) {
+  me.add(models.traveller.scene);
+  faceLight.position.set(0.5, 1.7, 1.9);
+  me.add(faceLight);
+  mixer = new THREE.AnimationMixer(me);
+  for (const c of models.traveller.animations) clips[c.name] = mixer.clipAction(c);
+}
+function play(name) {
+  if (!mixer || playing === name) return;
+  clips[name].reset().fadeIn(playing ? 0.18 : 0).play();
+  if (playing) clips[playing].fadeOut(0.18);
+  playing = name;
+}
 const from = new THREE.Vector3();
 const to = new THREE.Vector3();
 const bubble = document.getElementById('bubble');
@@ -626,7 +799,7 @@ function moveTraveller(i, t, time) {
   const flying = air > 0.05;
   me.rotation.y = flying ? Math.atan2(to.x - from.x, to.z - from.z) : 0.45;
   legs.forEach((leg, k) => leg.rotation.x = flying ? (k ? 0.6 : -0.6) : 0);
-  if (!flying) me.position.y += Math.abs(Math.sin(time * 3)) * 0.08;
+  if (!flying && !models) me.position.y += Math.abs(Math.sin(time * 3)) * 0.08;
 
   const jump = (time - poke.start) / 0.7;
   if (!still.matches && jump < 1) {
@@ -634,25 +807,35 @@ function moveTraveller(i, t, time) {
     me.rotation.y += jump * Math.PI * 2;
   }
 
+  // wave now and then while standing around
+  play(jump < 1 && !still.matches ? 'jump' : flying ? 'fly' : time % 10 > 1 && time % 10 < 3.4 ? 'wave' : 'idle');
+
   const poked = performance.now() < poke.until;
   const line = poked ? pokes[(poke.count - 1) % pokes.length] : lines[Math.round(i + t)];
   if (bubble.textContent !== line) bubble.textContent = line;
   head.copy(me.position);
-  head.y += 2.3;
+  head.y += models ? 2.5 : 2.3;
   head.project(camera);
   bubble.style.opacity = flying ? 0 : 1;
   bubble.style.transform = `translate(${(head.x + 1) / 2 * canvas.clientWidth}px, ${(1 - head.y) / 2 * canvas.clientHeight}px) translate(-50%, -100%)`;
 }
 
 /* ---------- clouds ---------- */
+const puff = models?.cottage.part('cloud');
 let seed = 7;
 const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const clouds = [];
 const depth = 44 - places[islands.length - 1][2];
 for (let i = 0; i < Math.round(depth * 0.23); i++) {
   const c = new THREE.Group();
-  box(c, 0xf6dcd8, 0, 0, 0, 4, 1, 2, true);
-  box(c, 0xf6dcd8, 0.6, 0.8, 0, 2, 0.8, 1.6, true);
+  if (puff) {
+    c.add(puff.clone());
+    c.scale.setScalar(0.8 + (i % 5) * 0.16);
+    c.traverse(o => { o.castShadow = false; });
+  } else {
+    box(c, 0xf6dcd8, 0, 0, 0, 4, 1, 2, true);
+    box(c, 0xf6dcd8, 0.6, 0.8, 0, 2, 0.8, 1.6, true);
+  }
   c.position.set(rand() * 100 - 50, rand() * 24 - 16, -rand() * depth + 5);
   if (islands.some(s => Math.hypot(s.position.x - c.position.x, s.position.z - c.position.z) < 9)) continue;
   scene.add(c);
@@ -668,8 +851,9 @@ const look = (sky, above, below, fill, light, power, cloud, stars, lamp) =>
 const NIGHT = look(['#080a1f', '#121741', '#252a5e', '#3d3868'], '#7281d6', '#1d1b33', 1.2, '#9fb4ff', 0.9, '#3f416f', 1, 14);
 const DAWN = look(['#2b2457', '#7a5c9e', '#f3a683', '#ffd9a0'], '#d9ccff', '#6b4a3a', 1.6, '#ffd2a1', 2.2, '#f6dcd8', 0.15, 5);
 const DAY = look(['#4b97dd', '#7fbdf0', '#b9defa', '#e9f6ff'], '#ffffff', '#8a7a5a', 1.7, '#fff1d6', 2.4, '#ffffff', 0, 0);
+const DUSK = look(['#17143f', '#43307a', '#a0528f', '#f08c7c'], '#a08fe0', '#33244a', 1.35, '#ff9f86', 1.3, '#a987b8', 0.5, 12);
 // [hour, look]: the sky blends smoothly from one entry to the next
-const DAYLINE = [[0, NIGHT], [5, NIGHT], [6.5, DAWN], [8.5, DAY], [16.5, DAY], [18.25, DAWN], [20, NIGHT], [24, NIGHT]];
+const DAYLINE = [[0, NIGHT], [4.75, NIGHT], [5.75, DUSK], [6.75, DAWN], [8.5, DAY], [16.25, DAY], [17.75, DAWN], [18.75, DUSK], [20.25, NIGHT], [24, NIGHT]];
 
 const starPoints = [];
 for (let i = 0; i < 350; i++) {
@@ -684,7 +868,49 @@ scene.add(camera);
 
 const lamp = new THREE.PointLight(0xffc36b, 0, 14, 1.5);
 lamp.position.set(0.4, 1.8, 2);
-islands[0].add(lamp);
+(models ? scene : islands[0]).add(lamp); // with the Blender islands it follows the traveller from one to the next
+let lampLevel = 0;
+
+/* ---------- small life around the home island ---------- */
+const life = [];      // each entry moves itself: life(time)
+if (models) {
+  for (let i = 0; i < 16; i++) { // fireflies
+    const f = halo(islands[0], 0xd8ff6a, 0, 0, 0, 0.32, 1);
+    const a = i * 2.4, far = 1.8 + (i % 5) * 0.65;
+    life.push(t => {
+      f.position.set(Math.cos(a + t * 0.12) * far + Math.sin(t * 0.7 + i) * 0.4, 0.7 + (i % 4) * 0.55 + Math.sin(t * 0.9 + i * 2) * 0.35, Math.sin(a + t * 0.12) * far + 0.8);
+      f.scale.setScalar(0.32 * (0.55 + 0.45 * Math.sin(t * 2.2 + i * 1.9)));
+    });
+  }
+  for (let i = 0; i < 14; i++) { // blossom petals
+    const p = box(islands[0], i % 2 ? 0xffbfd4 : 0xf7a8c4, 0, 0, 0, 0.11, 0.03, 0.11);
+    life.push(t => {
+      const k = (t * 0.09 + i * 0.618) % 1;
+      p.position.set(2.75 + Math.cos(i * 2.4) * 0.9 + k * 1.4 + Math.sin(t + i) * 0.25, 2.6 - k * 5, -2.4 + Math.sin(i * 2.4) * 0.9 + k * 1.6);
+      p.rotation.set(t * 1.3 + i, t + i, 0);
+      p.scale.set(0.11, 0.03, 0.11).multiplyScalar(Math.min(1, k * 8, (1 - k) * 5));
+    });
+  }
+  for (let i = 0; i < 6; i++) { // chimney smoke
+    const p = box(islands[0], 0xe9e4ee, 0, 0, 0, 1, 1, 1);
+    p.castShadow = false;
+    life.push(t => {
+      const k = (t * 0.13 + i / 6) % 1;
+      p.position.set(-1.75 + k * 0.9 + Math.sin(k * 6 + i) * 0.12, 4.65 + k * 2.2, -1.45);
+      p.rotation.y = i + k;
+      p.scale.setScalar(0.5 * Math.sin(Math.PI * Math.min(1, k + 0.12)) + 0.001);
+    });
+  }
+  for (let i = 0; i < 26; i++) { // foam on the waterfall, and splashes where it thins out
+    const p = box(islands[0], 0xc4eefa, 0, 0, 0, 1, 1, 1);
+    p.castShadow = false;
+    life.push(t => {
+      const k = (t * (0.45 + (i % 3) * 0.08) + i * 0.618) % 1;
+      p.position.set(4.13 + k * 0.05, -0.1 - k * 2.9, -1.38 + ((i * 0.381) % 1));
+      p.scale.set(0.07, 0.14 + (i % 4) * 0.07, 0.17).multiplyScalar(k > 0.8 ? (1 - k) * 5 : 1);
+    });
+  }
+}
 const cloudMaterial = mat(0xf6dcd8, true);
 cloudMaterial.color.set(0x000000);
 
@@ -707,7 +933,11 @@ function paintSky(hour) {
   sun.intensity = num('power');
   cloudMaterial.emissive.set(blend(a.cloud, b.cloud, t));
   starMaterial.opacity = num('stars');
-  lamp.intensity = num('lamp');
+  lampLevel = lamp.intensity = num('lamp');
+  const dark = lampLevel / NIGHT.lamp;
+  faceLight.intensity = dark * 3;
+  nightGlow.forEach(([s, strength]) => { s.material.opacity = strength * dark; s.visible = dark > 0.02; });
+  models?.glowing.forEach(m => { m.emissiveIntensity = /window|bulb/.test(m.name) ? 0.12 + dark * 0.75 : 0.35 + dark * 0.35; });
 }
 
 // The server stamps every response with its time, so a wrong device clock doesn't matter.
@@ -821,10 +1051,27 @@ renderer.setAnimationLoop(now => {
 
   floaters.forEach(f => f.obj.position.y = f.y + Math.sin(time * 1.2 + f.phase) * 0.18);
   spinners.forEach(s => s.obj.rotation.y = time * s.speed);
-  packets.forEach(p => p.curve.getPoint((time * 0.12 + p.offset) % 1, p.obj.position));
+  packets.forEach(p => {
+    p.curve.getPoint((time * 0.12 + p.offset) % 1, p.obj.position);
+    p.obj.scale.setScalar(0.5 * THREE.MathUtils.clamp(p.clear(p.obj.position), 0.001, 1));
+  });
   clouds.forEach((c, i) => c.position.x = ((c.position.x + 60 + (still.matches ? 0 : dt * (0.3 + (i % 3) * 0.2))) % 120) - 60);
 
+  life.forEach(move => move(time));
+  arrivals.forEach(({ g, start }) => {
+    const k = still.matches ? 1 : THREE.MathUtils.clamp((now - start) / 700, 0.001, 1);
+    g.scale.setScalar(1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2); // grows a little past full size, then settles
+  });
+  if (models) {
+    const at = Math.round(leg.i + leg.t);
+    const { lamp: hang, light = 0xffc36b } = dressed[scenes[stopsOnTheWay[at].scene] ? stopsOnTheWay[at].scene : 'crates'];
+    lamp.position.set(...hang).add(islands[at].position);
+    lamp.color.set(light);
+    lamp.intensity = lampLevel * (1 - Math.sin(leg.t * Math.PI));
+  }
+
   moveTraveller(leg.i, leg.t, time);
+  mixer?.update(still.matches ? 0 : dt);
 
   renderer.render(scene, camera);
 });

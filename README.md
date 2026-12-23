@@ -17,6 +17,15 @@ Edit `content.json`. Numbers, navigation, islands and the path between them foll
 "Updated 3 days ago", languages and the last code push come from GitHub when the page opens. If GitHub can't be reached,
 the page shows without them.
 
+## Change the 3D models
+
+The islands and the traveller are made in Blender by the scripts in `blender/`: `cottage.py` for home, `landmarks.py` for
+the rest, `traveller.py`, and shared pieces in `kit.py`. After editing one, run `bash blender/build.sh` to rebuild
+`models/`, or name the ones that changed: `bash blender/build.sh huts stall`. Where the traveller stands, the night lights
+and the moving pieces are set in `dressed` in `index.html`.
+
+If a model can't load, the page draws a simpler island instead. Add `?plain` to see those.
+
 ## Run it
 
     python3 -m http.server
@@ -26,4 +35,4 @@ because browsers won't load `content.json` that way.
 
 ## Deploy
 
-Copy `index.html`, `content.json` and `preview.jpg` to the web server.
+Copy `index.html`, `content.json`, `preview.jpg` and `models/` to the web server.
