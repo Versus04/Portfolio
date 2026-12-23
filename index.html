@@ -726,16 +726,20 @@ const islands = stopsOnTheWay.map(({ scene: name, says, name: title }, i) => {
   return g;
 });
 
-/* ---------- requests travelling between islands ---------- */
+/* ---------- the paths between islands, with requests travelling along them ---------- */
+const flights = []; // the traveller flies along these same curves
 const packets = [];
 for (let i = 0; i < islands.length - 1; i++) {
-  const a = islands[i].position, b = islands[i + 1].position;
-  const mid = a.clone().lerp(b, 0.5);
-  mid.y += 6;
-  const curve = new THREE.QuadraticBezierCurve3(a.clone(), mid, b.clone());
-  // with the Blender islands the path stops short of the shore, so it never crosses a building or a face
-  const clear = p => models ? Math.min(...[a, b].map(end => Math.hypot(p.x - end.x, p.z - end.z))) - 8 : 9;
-  curve.getPoints(30).filter(p => clear(p) > 0).forEach(p => box(scene, 0xfbf6ec, p.x, p.y, p.z, 0.16, 0.16, 0.16, true));
+  const [a, b] = [i, i + 1].map(k => new THREE.Vector3(...places[k]).add(spots[k]));
+  // the next island is always further back, so leave sideways and go round the building instead of through it
+  const [up, down] = [a, b].map(end => end.clone().setY(end.y + 4));
+  up.x += Math.sign(b.x - a.x) * Math.max(6, 12 - Math.abs(b.x - a.x) * 0.3);
+  const curve = new THREE.CubicBezierCurve3(a, up, down, b);
+  flights.push(curve);
+  // the dots run from shore to shore, so they never cross a building or a face
+  const clear = p => Math.min(...[places[i], places[i + 1]].map(([x, , z]) => Math.max(Math.abs(p.x - x), Math.abs(p.z - z)))) - 5.4;
+  curve.getSpacedPoints(Math.round(curve.getLength() / 0.8)).filter(p => clear(p) > 0)
+    .forEach(p => box(scene, 0xfbf6ec, p.x, p.y, p.z, 0.16, 0.16, 0.16, true));
   for (let k = 0; k < 2; k++) {
     packets.push({ obj: box(scene, 0xc8f060, 0, 0, 0, 0.5, 0.5, 0.5, true), curve, clear, offset: k / 2 });
   }
@@ -767,10 +771,9 @@ function play(name) {
   if (playing) clips[playing].fadeOut(0.18);
   playing = name;
 }
-const from = new THREE.Vector3();
-const to = new THREE.Vector3();
 const bubble = document.getElementById('bubble');
 const head = new THREE.Vector3();
+const heading = new THREE.Vector3();
 
 // a click or tap on the traveller makes them jump
 const pokes = person.pokes?.length ? person.pokes : ['hey!'];
@@ -791,13 +794,13 @@ addEventListener('click', e => {
 });
 
 function moveTraveller(i, t, time) {
-  from.copy(islands[i].position).add(spots[i]);
-  to.copy(islands[i + 1].position).add(spots[i + 1]);
-  me.position.lerpVectors(from, to, t);
-  const air = Math.sin(t * Math.PI);
-  me.position.y += air * 6;
-  const flying = air > 0.05;
-  me.rotation.y = flying ? Math.atan2(to.x - from.x, to.z - from.z) : 0.45;
+  flights[i].getPoint(t, me.position);
+  // rise and fall with the island underfoot
+  const bob = k => islands[k].position.y - places[k][1];
+  me.position.y += THREE.MathUtils.lerp(bob(i), bob(i + 1), t);
+  const flying = Math.sin(t * Math.PI) > 0.05;
+  if (flying) flights[i].getTangent(t, heading);
+  me.rotation.y = flying ? Math.atan2(heading.x, heading.z) : 0.45;
   legs.forEach((leg, k) => leg.rotation.x = flying ? (k ? 0.6 : -0.6) : 0);
   if (!flying && !models) me.position.y += Math.abs(Math.sin(time * 3)) * 0.08;
 
@@ -1053,7 +1056,9 @@ renderer.setAnimationLoop(now => {
   spinners.forEach(s => s.obj.rotation.y = time * s.speed);
   packets.forEach(p => {
     p.curve.getPoint((time * 0.12 + p.offset) % 1, p.obj.position);
-    p.obj.scale.setScalar(0.5 * THREE.MathUtils.clamp(p.clear(p.obj.position), 0.001, 1));
+    // they shrink away at the shore, and where the traveller is in the way
+    const room = Math.min(p.clear(p.obj.position), p.obj.position.distanceTo(me.position) - 1.5);
+    p.obj.scale.setScalar(0.5 * THREE.MathUtils.clamp(room, 0.001, 1));
   });
   clouds.forEach((c, i) => c.position.x = ((c.position.x + 60 + (still.matches ? 0 : dt * (0.3 + (i % 3) * 0.2))) % 120) - 60);
 
