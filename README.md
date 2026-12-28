@@ -8,7 +8,8 @@ The site at [shubhambind.website](https://shubhambind.website). There is no buil
 Edit `content.json`. Numbers, navigation, islands and the path between them follow from it.
 
 - **Add a project:** add an entry to `projects`. `id` must be unique and not `home`, `more`, `skills` or `contact`.
-  `stat`, `repo` and `says` are optional. `repo` is the repository's name on GitHub.
+  `stat`, `repo`, `url` and `says` are optional.
+  `repo` is the repository's name on GitHub, and `url` is where the project runs.
 - **Pick its island:** set `scene` to `computer`, `camera`, `huts`, `database`, `table`, `stall`, `crates`, `mailbox` or
   `cottage`. To draw a new one, add it to `scenes` in `index.html`.
 - **Add a smaller project without editing anything:** give the repository the topic `portfolio` on GitHub. Its name,

@@ -180,6 +180,7 @@ footer { font-size: 13px; color: var(--ink-soft); margin-top: 22px; }
       <p>${esc(p.text)}</p>
       ${p.stat ? `<div class="stat"><b>${esc(p.stat.value)}</b><span>${esc(p.stat.label)}</span></div>` : ''}
       ${tagList(p.tags)}
+      ${p.url ? link('code', p.url, `open ${p.name}`) : ''}
       ${p.repo ? link('code', `https://github.com/${person.github}/${p.repo}`, `${p.name} on GitHub`) + `<span class="fresh" data-pushed="${esc(p.repo)}"></span>` : ''}`, 'article'))
     + card('more', 'work', `
       <h2>${esc(more.title)}</h2>
