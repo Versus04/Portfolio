@@ -46,17 +46,18 @@
       "says": "say cheese"
     },
     {
-      "id": "skillswap",
-      "name": "SkillSwap",
-      "when": "Feb 2026 to now",
-      "text": "A Go REST backend with separate auth, profile, swipe and match services, JWT refresh token rotation, and an optional Android client.",
+      "id": "sleeve",
+      "name": "Sleeve",
+      "when": "Dec 2026 to now",
+      "text": "Turns a song into a painting you can print. It scores the lyrics for mood, energy and repetition, then picks the brush, colours and layout to match. The same song always gives the same painting.",
       "stat": {
-        "value": "~40%",
-        "label": "lower latency through PostgreSQL indexing"
+        "value": "0",
+        "label": "AI models inside, only rules, maths and word lists"
       },
-      "tags": ["Go", "PostgreSQL", "Docker", "CI/CD", "Kotlin"],
+      "tags": ["JavaScript", "WebGL2", "GLSL", "Nginx"],
+      "url": "https://sleeve.shubhambind.website",
       "scene": "huts",
-      "says": "wanna swap?"
+      "says": "what's playing?"
     },
     {
       "id": "sentineldb",

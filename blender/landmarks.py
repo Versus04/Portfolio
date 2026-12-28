@@ -228,7 +228,7 @@ def camera():
     return p, {f'card{i}': c for i, c in enumerate(cards)}
 
 
-# ---------------------------------------------------------------- SkillSwap: two workshops trading
+# ---------------------------------------------------------------- Sleeve: a music hut and a code hut, trading a book of words for a palette
 def hut(p, x, z, roof, door, sign):
     h = At(p, x, 0, z)
     W, D = 2.0, 1.9
