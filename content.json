@@ -49,7 +49,7 @@
       "id": "sleeve",
       "name": "Sleeve",
       "when": "Dec 2026 to now",
-      "text": "Turns a song into a painting you can print. It scores the lyrics for mood, energy and repetition, then picks the brush, colours and layout to match. The same song always gives the same painting.",
+      "text": "Turns a song into a painting you can print. It scores the lyrics for mood, energy and repetition, then picks the brush, colours and layout to match. The same song, words and name always give the same painting.",
       "stat": {
         "value": "0",
         "label": "AI models inside, only rules, maths and word lists"
