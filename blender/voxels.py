@@ -143,7 +143,8 @@ class Part:
             facing = sum((n for _, n, _ in corners), Vector()).normalized()
             if fixed and (facing.y < -.6 or facing.z < -.6):
                 continue
-            light = [sky(p, n) for p, n, _ in corners]
+            # 'whole' pieces are flat pictures: no baked shade, and nothing cut away
+            light = [1 if group == 'whole' else sky(p, n) for p, n, _ in corners]
             if cull and max(light) < .10:
                 # every corner is covered; keep the face if any of its middle shows
                 pts = [self.verts[v] for v in f]
@@ -173,7 +174,7 @@ class Part:
         me.update()
         ob = bpy.data.objects.new(name, me)
         bpy.context.scene.collection.objects.link(ob)
-        for g in sorted({g for g in groups if g}):
+        for g in sorted({g for g in groups if g and g != 'whole'}):
             vg = ob.vertex_groups.new(name=g)
             vg.add([v for f, h in zip(faces, groups) if h == g for v in f], 1, 'REPLACE')
         print(name, len(faces), 'faces')

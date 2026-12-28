@@ -387,6 +387,14 @@ const dressed = {
     halos: [[WARM, -1.8, 1, 0.4, 1.9, 0.5], [WARM, 2.8, 1, 0.4, 1.9, 0.5], [WARM, -1.1, 1, -0.8, 1.7, 0.4], [GREEN, 0, 0.6, -0.4, 2.6, 0.5]],
     moves: { orbit: { at: [0, 1.25, -0.4], spin: 0.9, size: 0.55 } },
   },
+  easel: {
+    spot: [0.35, 3.15], lamp: [0.3, 2.4, 2.4],
+    halos: [[WARM, -0.8, 4.9, -0.5, 2.6, 0.6], [WARM, -0.8, 3.4, -0.7, 4.6, 0.25], [GREEN, 2.95, 1.1, 0.7, 0.9, 0.5]],
+    moves: {
+      record: { at: [2.3, 1.14, 0.2], spin: -1.6 }, brush: { at: [-0.13, 2.25, -0.95] },
+      note0: { at: [2, 3.95, 0.4] }, note1: { at: [2.8, 4.6, 0.1] }, note2: { at: [1.75, 5.1, -0.2] },
+    },
+  },
   database: {
     spot: [0.1, 2.6], lamp: [0.1, 2.2, 3],
     halos: [[WARM, -0.95, 1.8, 3.3, 2, 0.75], [WARM, 1.05, 1.8, 3.3, 2, 0.75], [GREEN, -0.7, 5, -0.8, 3, 0.65], [GREEN, -0.4, 2.3, 1.2, 5, 0.18]],
@@ -565,6 +573,29 @@ const scenes = {
       spinners.push({ obj: orbit, speed: 0.9 });
       tree(g, -3, 2.6, 0.8);
       tree(g, 3, 2.6, 0.8);
+    },
+  },
+  // a painting on an easel, and the record it came from
+  easel: {
+    spot: [0.35, 3],
+    build(g) {
+      [-1.9, 0.1].forEach(x => box(g, 0xa87146, x, 0.6, -1.2, 0.16, 1.2, 0.16));
+      box(g, 0xba8556, -0.9, 1.15, -1, 2.9, 0.14, 0.5);
+      box(g, 0xfbf8f1, -0.9, 3, -1.1, 2.7, 3.6, 0.12);
+      box(g, 0xf1ddd0, -0.9, 3.15, -1.02, 2.3, 2.9, 0.04);
+      const sun = mesh(g, new THREE.CylinderGeometry(0.8, 0.8, 0.05, 32), 0xe39d88, -1.15, 3.5, -0.98);
+      sun.rotation.x = Math.PI / 2;
+      box(g, 0xbb7053, -1.5, 2.6, -0.94, 0.28, 1.5, 0.06); // the arch, its last band in blue
+      box(g, 0x6b332f, -0.8, 3.4, -0.93, 1.68, 0.28, 0.06);
+      box(g, 0x2c6678, -0.1, 2.8, -0.94, 0.28, 1.1, 0.06);
+      box(g, 0x8a4a3a, 2.3, 0.5, 0.1, 1.6, 1, 1.5);
+      const record = new THREE.Group();
+      record.position.set(2.3, 1.06, 0.1);
+      mesh(record, new THREE.CylinderGeometry(0.65, 0.65, 0.08, 32), 0x23213a, 0, 0, 0);
+      box(record, 0xbb7053, 0, 0.05, 0, 0.32, 0.04, 0.32);
+      g.add(record);
+      spinners.push({ obj: record, speed: -1.6 });
+      tree(g, 2.9, -2.7);
     },
   },
   // stacked database disks behind a low wall

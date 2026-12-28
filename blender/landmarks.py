@@ -6,7 +6,7 @@ import os, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from kit import *
 
 FLAT = turn(90, 'X')  # lays a drum on its side, facing the viewer
@@ -228,7 +228,7 @@ def camera():
     return p, {f'card{i}': c for i, c in enumerate(cards)}
 
 
-# ---------------------------------------------------------------- Sleeve: a music hut and a code hut, trading a book of words for a palette
+# ---------------------------------------------------------------- two workshops trading: a music hut and a code hut
 def hut(p, x, z, roof, door, sign):
     h = At(p, x, 0, z)
     W, D = 2.0, 1.9
@@ -328,6 +328,206 @@ def huts():
         c.box(col, .25 * math.cos(a), .25 * math.sin(a), .08, .15, .15, .06, bevel=.03)
         c.box(col, .25 * math.cos(a), .25 * math.sin(a), -.08, .15, .15, .06, bevel=.03)
     return p, {'orbit': o}
+
+
+# ---------------------------------------------------------------- Sleeve: a song goes in, a painting comes out
+CLAY, RUST, MAROON, PETROL, BLUSH, PAPER = 0xbb7053, 0x9c5342, 0x6b332f, 0x2c6678, 0xe39d88, 0xfbf8f1
+
+
+def curve(points, n):
+    """n + 1 evenly spaced points on a smooth line through the given ones."""
+    pts = [Vector((*q, 0)) for q in points]
+    pts = [pts[0] * 2 - pts[1], *pts, pts[-1] * 2 - pts[-2]]
+    fine = []
+    for a, b, c, d in zip(pts, pts[1:], pts[2:], pts[3:]):
+        for i in range(24):
+            t = i / 24
+            fine.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    fine.append(pts[-2])
+    far = [0]
+    for a, b in zip(fine, fine[1:]):
+        far.append(far[-1] + (b - a).length)
+    out, k = [], 0
+    for i in range(n + 1):
+        want = far[-1] * i / n
+        while k < len(far) - 2 and far[k + 1] < want:
+            k += 1
+        out.append(fine[k].lerp(fine[k + 1], (want - far[k]) / max(1e-6, far[k + 1] - far[k])))
+    return out
+
+
+def strand(p, points, off, z, width, depth, color, n=20):
+    """A painted line on a flat picture, off to one side of the curve. color is given how far along it is, 0 to 1."""
+    line = curve(points, n)
+    side = []
+    for i in range(n + 1):
+        t = (line[min(n, i + 1)] - line[max(0, i - 1)]).normalized()
+        side.append(line[i] + Vector((-t.y, t.x, 0)) * off)
+    for i, (a, b) in enumerate(zip(side, side[1:])):
+        d, m = b - a, (a + b) / 2
+        p.box(color((i + .5) / n), m.x, m.y, z, d.length + width * .3, width, depth, bevel=.012, jitter=.025, rot=turn(math.degrees(math.atan2(d.y, d.x)), 'Z'))
+
+
+def easel():
+    p = Part()
+    dusk = [(0xb0705c, 0xa56552, 0xbb7c67), (0x93584f, 0x884f48, 0x9d6258), (0x74485a, 0x693f51, 0x7f5263), (0x583a55, 0x4e334c, 0x624360)]
+    terrain(p, seed=71, avoid=near((-1, -1, 2.3), (2.2, 0, 1.6), (-2.6, 1.7, 1.2), (-1.4, 2.3, 1), (.4, 2.8, 1), (.4, .5, 1.1), (2.75, 3, .7)), grass=(0xe0ab9a, 0xd9a08f, 0xe7b7a6, 0xd49986), tuft=(0xb8705f, 0xf0cabb), flowers=(0xffffff, PETROL, 0xffd35c, 0xb5533f), rocks=dusk, cover=80)
+    planks(p, -.8, -.75, 4.3, 2.5, colors=(0x9a6a50, 0x8f6049, 0xa67558), size=.42)
+
+    # the easel, with one finished print on it: Sleeve's own picture of a pair, one wrapped around the other
+    e = At(p, -.95, .1, -1.15, 14)
+    for s in (-1, 1):
+        e.box(pick(*WOOD), s * .78, 2.45, -.16, .16, 5.0, .14, bevel=.03, rot=turn(s * 8, 'Z'))
+    e.box(WOOD[1], 0, 2.5, -.75, .14, 5.0, .12, bevel=.03, rot=turn(14, 'X'))
+    e.box(WOOD[2], 0, 2.8, -.17, .2, 4.7, .12, bevel=.03)
+    e.box(WOOD[0], 0, .42, -.1, 2.0, .13, .12, bevel=.03)
+    e.box(WOOD[2], 0, .84, .1, 2.95, .14, .44, bevel=.03)
+    e.box(WOOD[2], 0, 4.72, .02, .5, .24, .3, bevel=.04)
+    e.box(PAPER, 0, 2.73, 0, 2.76, 3.62, .12, bevel=.02, cell=.15, jitter=0)
+    X, Y = 2.34, 2.9  # the painted part, inside its white border
+    at = lambda u, v: ((u - .5) * X, 4.38 - v * Y)
+    e.box(0xf1ddd0, 0, 2.93, .07, X, Y, .04, bevel=.008, cell=.15, jitter=0, group='whole')
+    e.box(0xd6b5a4, 0, 1.48 + .24, .085, X, .48, .04, bevel=.008, cell=.15, jitter=0, group='whole')
+    e.drum(BLUSH, -.31, 3.24, .1, .84, .05, n=36, rot=FLAT, bevel=.012, jitter=0, group='whole')
+    arch = [at(*q) for q in ((.215, .862), (.165, .65), (.33, .43), (.55, .335), (.75, .43), (.815, .6), (.815, .75))]
+    bands = lambda k: lambda t: CLAY if t < .3 else (RUST, 0xa75c49)[k % 2] if t < .56 else MAROON if t < .76 else PETROL
+    for k in range(4):
+        strand(e, arch, (k - 1.5) * .078, .15 + .012 * (k % 2), .07, .07, bands(k))
+    for r, last in ((.27, .86), (.38, .93)):  # rings, one for each time the main part is sung
+        strand(e, [at(.2, .9)] + arch[1:5] + [at(.82, last)], r, .115, .022, .03, lambda t: 0xb98d7c, n=30)
+    x, y = at(.545, .772)
+    for k, (r, c) in enumerate(((.29, RUST), (.19, 0xa75c49), (.1, CLAY))):
+        e.drum(c, x, y, .13 + k * .022, r, .07, n=22, rot=FLAT, bevel=.012, jitter=0)
+    e.box(MAROON, x - .2, y - .16, .135, .36, .26, .08, bevel=.02)
+    strand(e, [(x - .1, y + .14), (x - .14, y + .34), (x - .1, y + .52)], 0, .15, .23, .07, lambda t: CLAY, n=4)
+    e.box(MAROON, 0, 1.25, .07, 1.05, .1, .03, bevel=.01, jitter=0)
+    e.box(0xa08a80, 0, 1.09, .07, .56, .05, .03, bevel=.008, jitter=0)
+    # a picture light over it
+    e.box(NAVY, 0, 5.0, .22, .08, .08, .5, bevel=.02)
+    e.box(NAVY, 0, 4.98, .5, 1.3, .13, .2, bevel=.04)
+    e.box(0xffd873, 0, 4.9, .5, 1.16, .07, .13, mat=BULB, bevel=.02)
+    # wet paint: a run of drips and three open pots
+    for x, z, w, c in ((-1.0, .85, .3, PETROL), (-.72, 1.02, .14, PETROL), (-.55, .72, .2, CLAY), (1.2, .8, .18, BLUSH)):
+        e.box(c, x, .005, z, w * 1.3, .05, w, bevel=.02, jitter=0)
+    for x, z, c in ((-.5, .62, BLUSH), (.02, .5, CLAY), (.5, .66, PETROL)):
+        a = At(p, x + .15, .09, z - .35)
+        a.drum(0xe9e2dc, 0, .19, 0, .22, .38, n=18, bevel=.03)
+        a.drum(c, 0, .385, 0, .18, .05, n=16, bevel=.01)
+        a.box(c, .04, .27, .215, .1, .22, .03, bevel=.012)
+
+    # the gramophone that plays the song
+    g = At(p, 2.3, 0, .1, 4)
+    for a in (-.6, .6):
+        for b in (-.52, .52):
+            g.box(MAROON, a, .13, b, .16, .26, .16, bevel=.03)
+    g.box(0x8a4a3a, 0, .6, 0, 1.5, .74, 1.34, bevel=.06)
+    g.box(0xa86450, 0, .6, .68, 1.2, .5, .05, bevel=.025)
+    for i in range(7):
+        g.box(MAROON, -.45 + i * .15, .6, .71, .07, .36, .03, bevel=.01)
+    g.box(0xb5745d, 0, 1.0, 0, 1.64, .1, 1.48, bevel=.04)
+    g.drum(NAVY, 0, 1.08, .1, .6, .08, n=28)
+    g.box(LIMEC, .62, 1.08, .6, .12, .07, .12, mat=LIME, bevel=.02)
+    g.box(AMBER, .92, .66, .1, .34, .07, .07, bevel=.02)  # crank
+    g.box(AMBER, 1.06, .5, .1, .07, .36, .07, bevel=.02)
+    g.box(CREAM, 1.13, .36, .1, .2, .11, .11, bevel=.03)
+    # its horn: petals set in widening rings, open towards the viewer
+    BRASS = (0xe8ae48, 0xd99a38)
+    g.box(BRASS[1], .1, 1.52, -.64, .16, 1.06, .16, bevel=.04)
+    axis = Vector((-.1, .55, .83)).normalized()
+    right = Vector((0, 1, 0)).cross(axis).normalized()
+    up = axis.cross(right)
+    base = Vector((.1, 1.98, -.7))
+    ring = [(0, .1), (.34, .14), (.66, .25), (.92, .45), (1.08, .74), (1.1, .9)]
+    for k, ((s0, r0), (s1, r1)) in enumerate(zip(ring, ring[1:])):
+        n = 14
+        for i in range(n):
+            a = i / n * math.tau
+            out = right * math.cos(a) + up * math.sin(a)
+            q0, q1 = base + axis * s0 + out * r0, base + axis * s1 + out * r1
+            along = (q1 - q0).normalized()
+            tangent = (up * math.cos(a) - right * math.sin(a)).normalized()
+            R = Matrix((tangent, along, tangent.cross(along))).transposed()
+            c = (CLAY if i % 2 else 0xcf8468) if k > 2 else BRASS[i % 2]
+            g.box(BRASS[0] if k == 4 else c, *((q0 + q1) / 2), math.tau * (r0 + r1) / 2 / n * 1.2, (q1 - q0).length + .05, .07, rot=R, bevel=.02, jitter=.03)
+    # tone arm, from the horn's foot to the record
+    g.box(BRASS[0], .34, 1.36, -.3, .07, .07, .76, bevel=.02, rot=turn(-22))
+    g.box(BRASS[1], .24, 1.27, .08, .13, .16, .16, bevel=.03)
+
+    # a crate of records in painted sleeves
+    c = At(p, -2.65, 0, 1.65, 22)
+    c.box(0x8a5a3c, 0, .1, 0, 1.5, .1, 1.0, bevel=.03)
+    for y in (.2, .46):
+        for z in (-.5, .5):
+            c.box(pick(*WOOD), 0, y, z, 1.56, .2, .08, bevel=.025)
+        for s in (-.76, .76):
+            c.box(pick(*WOOD), s, y, 0, .08, .2, 1.0, bevel=.025)
+    for i, (back, ink) in enumerate(((PETROL, BLUSH), (0xf0d9a8, MAROON), (CLAY, PAPER), (PAPER, PETROL))):
+        d = At(c.part, *(c.o + c.R @ Vector((-.06 + i * .04, .72, -.33 + i * .2))), 22)
+        R = turn(-9, 'X')
+        d.box(back, 0, 0, 0, 1.14, 1.14, .07, bevel=.015, rot=R)
+    front = lambda x, y, z: turn(-9, 'X') @ Vector((x, y, z))
+    for r, col, z in ((.36, BLUSH, .05), (.25, PAPER, .065), (.15, PETROL, .08)):  # the front one: rings
+        d.drum(col, *front(0, .1, z), r, .04, n=24, rot=turn(-9, 'X') @ FLAT, bevel=.01, jitter=0)
+    # one more leaning on the crate, its record half out
+    w = At(p, -1.55, 0, 2.0, 30)
+    R = turn(-20, 'X')
+    lean = lambda x, y, z: R @ Vector((x, y, z)) + Vector((0, .5, 0))
+    w.drum(INK, *lean(.36, .02, -.01), .46, .04, n=28, rot=R @ FLAT, bevel=.01)
+    w.drum(CLAY, *lean(.36, .02, .0), .15, .05, n=16, rot=R @ FLAT, bevel=.01)
+    w.box(0xf3dfcf, *lean(0, 0, 0), 1.02, 1.02, .09, rot=R, bevel=.015, jitter=0)
+    for k, (h, col) in enumerate(((.62, PETROL), (.44, CLAY), (.28, MAROON))):  # a small arch
+        for s in (-1, 1):
+            w.box(col, *lean(s * h / 2, -.1, .06), .08, .4, .04, rot=R, bevel=.012)
+        for i in range(7):
+            a = (i + .5) / 7 * math.pi
+            w.box(col, *lean(math.cos(a) * h / 2, .1 + math.sin(a) * h / 2, .06), .08, h / 2 * math.pi / 7 + .03, .04, rot=R @ turn(math.degrees(a), 'Z'), bevel=.012)
+
+    # the words, on a music stand, with the chosen line marked
+    m = At(p, 2.75, 0, 2.95, 14)
+    for a in (0, 120, 240):
+        m.box(NAVY, .2 * math.sin(math.radians(a)), .07, .2 * math.cos(math.radians(a)), .07, .07, .46, bevel=.02, rot=turn(a))
+    m.box(NAVY, 0, .6, 0, .07, 1.1, .07, bevel=.02)
+    R = turn(-24, 'X')
+    page = lambda x, y, z: R @ Vector((x, y, z)) + Vector((0, 1.32, 0))
+    m.box(NAVY, *page(0, 0, -.05), 1.0, .84, .06, rot=R, bevel=.02)
+    m.box(NAVY, *page(0, -.42, .04), 1.0, .07, .18, rot=R, bevel=.02)
+    m.box(PAPER, *page(0, .05, 0), .8, .86, .04, rot=R, bevel=.012, jitter=0)
+    for i, l in enumerate((.5, .6, .42, .58, .5)):
+        if i == 2:
+            m.box(LIMEC, *page(-.02, .33 - i * .15, .022), .66, .12, .02, rot=R, bevel=.005)
+        m.box(MAROON if i == 2 else 0xb9a59b, *page(-.31 + l / 2, .33 - i * .15, .034), l, .045, .02, rot=R, bevel=.005)
+
+    tree(p, 2.75, -2.85, 1.0, leaves=(0x24596b, 0x2f7083, 0x418a99, 0x62a7b0))
+    tree(p, -3.35, -.55, .55, leaves=(0x24596b, 0x2f7083, 0x418a99, 0x62a7b0))
+    path(p, ((.35, 3.15, .75), (1.05, 3.6, .45), (.2, 2.3, .5)), colors=(0xf0dccf, 0xe6cdbf, 0xf6e7dc))
+
+    r = Part()  # the record, always turning
+    r.drum(INK, 0, 0, 0, .56, .05, n=32, bevel=.012)
+    r.drum(0x3a3658, 0, .012, 0, .47, .04, n=32, bevel=.008)
+    r.drum(INK, 0, .016, 0, .4, .04, n=32, bevel=.008)
+    r.drum(CLAY, 0, .024, 0, .19, .04, n=20, bevel=.008)
+    r.box(PAPER, .09, .046, 0, .1, .012, .16, bevel=.003)
+    r.drum(AMBER, 0, .06, 0, .03, .06, n=8, bevel=.01)
+    for s in (0, 180):  # light catching the grooves
+        q = At(r, deg=s + 35)
+        q.box(0x8a84ad, 0, .038, .33, .05, .012, .24, bevel=.003)
+    out = {'record': r}
+    for i, c in enumerate((CLAY, PETROL, AMBER)):  # notes leaving the horn, each a colour of paint
+        n = Part()
+        for x in ((-.2, .2) if i % 2 else (0,)):
+            n.box(c, x - .07, -.25, 0, .27, .2, .16, bevel=.05, rot=turn(18, 'Z'))
+            n.box(c, x + .03, .05, 0, .07, .62, .09, bevel=.02)
+        if i % 2:
+            n.box(c, .03, .36, 0, .47, .13, .1, bevel=.03)
+        else:
+            n.box(c, .13, .27, 0, .25, .12, .09, bevel=.03, rot=turn(-35, 'Z'))
+        out[f'note{i}'] = n
+    b = Part()  # the brush, tip at the origin, finishing the last band
+    R = Matrix.Rotation(math.radians(-62), 3, 'Z') @ Matrix.Rotation(math.radians(18), 3, 'X')
+    for color, y, w, h in ((PETROL, .1, .13, .22), (0x397a8c, .24, .19, .2), (0xe9e2dc, .43, .2, .22), (MAROON, .78, .12, .52), (MAROON, 1.22, .09, .42), (AMBER, 1.46, .1, .1)):
+        b.box(color, *(R @ Vector((0, y, 0))), w, h, w, rot=R, bevel=.03)
+    out['brush'] = b
+    return p, out
 
 
 # ---------------------------------------------------------------- SentinelDB: a guarded tower of storage
@@ -728,13 +928,13 @@ def mailbox():
     return p, out
 
 
-SCENES = dict(computer=computer, camera=camera, huts=huts, database=database, table=table, stall=stall, crates=crates, mailbox=mailbox)
+SCENES = dict(computer=computer, camera=camera, huts=huts, easel=easel, database=database, table=table, stall=stall, crates=crates, mailbox=mailbox)
 
 if __name__ == '__main__':
     name = sys.argv[sys.argv.index('--') + 1]
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o)
     part, moving = SCENES[name]()
-    objects = [part.build('island')] + [m.build(n, rays=32, reach=.7, fixed=n != 'orbit') for n, m in moving.items()]
+    objects = [part.build('island')] + [m.build(n, rays=32, reach=.7, fixed=n not in ('orbit', 'record')) for n, m in moving.items()]
     export(os.path.join(HERE, '..', 'models', name + '.glb'), objects, export_animations=False)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, name + '.blend'))

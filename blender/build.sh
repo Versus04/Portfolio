@@ -12,5 +12,5 @@ one() {
     mv "models/$1.min.glb" "models/$1.glb" && echo "built $1" || { echo "FAILED $1"; tail -20 "$log"; return 1; }
 }
 export -f one
-[ $# -gt 0 ] || set -- cottage traveller computer camera huts database table stall crates mailbox
+[ $# -gt 0 ] || set -- cottage traveller computer camera huts easel database table stall crates mailbox
 printf '%s\n' "$@" | xargs -P 4 -I{} bash -c 'one {}'
