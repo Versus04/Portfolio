@@ -105,13 +105,11 @@
         "language": "C++"
       },
       {
-        "repo": "emotion-xai",
         "name": "EmotionAI-X",
         "text": "Real-time facial expression estimation from a webcam",
         "language": "Python"
       },
       {
-        "repo": "url-shortner",
         "name": "URL shortener",
         "text": "Short links using only the Go standard library",
         "language": "Go"

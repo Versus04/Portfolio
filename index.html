@@ -97,9 +97,10 @@ h3 + ul.tags { margin-top: 6px; }
 .code:hover { background: var(--lime); }
 .shelf { list-style: none; margin-top: 14px; }
 .shelf li { border-top: 2px dashed var(--line); }
-.shelf a { display: block; padding: 10px 6px; margin-inline: -6px; text-decoration: none; border-radius: 7px; }
+.shelf a, .shelf div { display: block; padding: 10px 6px; margin-inline: -6px; text-decoration: none; border-radius: 7px; }
 .shelf a:hover { background: var(--lime); }
-.shelf b { font: 500 19px var(--pixel); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.shelf b { font: 500 19px var(--pixel); }
+.shelf a b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .shelf i { float: right; font-style: normal; font-size: 13px; line-height: 24px; }
 .shelf span { display: block; font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
 .shelf a:hover span { color: var(--ink); }
@@ -151,8 +152,11 @@ footer { font-size: 13px; color: var(--ink-soft); margin-top: 22px; }
   const link = (cls, url, text) => `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
   const card = (id, nav, inner, tag = 'div') => `<section id="${esc(id)}" data-nav="${esc(nav)}"><${tag} class="card">${inner}</${tag}></section>`;
 
-  const shelfItem = (user, item) => `<li><a href="https://github.com/${esc(user)}/${esc(item.repo)}" target="_blank" rel="noopener">
-    <i data-language="${esc(item.repo)}">${esc(item.language)}</i><b>${esc(item.name || item.repo)}</b><span>${esc(item.text)}</span></a></li>`;
+  // without a repo there is nothing to open, so the item is plain text
+  const shelfItem = (user, item) => {
+    const inside = `<i${item.repo ? ` data-language="${esc(item.repo)}"` : ''}>${esc(item.language)}</i><b>${esc(item.name || item.repo)}</b><span>${esc(item.text)}</span>`;
+    return `<li>${item.repo ? `<a href="https://github.com/${esc(user)}/${esc(item.repo)}" target="_blank" rel="noopener">${inside}</a>` : `<div>${inside}</div>`}</li>`;
+  };
 
   function render({ person, projects, more, skills, contact }) {
     const work = projects[0]?.id ?? 'more';
