@@ -4,7 +4,7 @@ name: Deploy
 on:
   push:
     branches: [main]
-    paths: [index.html, content.json, preview.jpg, robots.txt, 'models/**', .github/workflows/deploy.yml]
+    paths: [index.html, content.json, prerender.mjs, preview.jpg, favicon.svg, robots.txt, sitemap.xml, 'models/**', .github/workflows/deploy.yml]
   workflow_dispatch:
 
 permissions:
@@ -20,7 +20,7 @@ jobs:
       name: production # holds the key, and only lets main use it
       url: https://shubhambind.website
     env:
-      SITE: index.html content.json preview.jpg robots.txt models
+      SITE: index.html content.json preview.jpg favicon.svg robots.txt sitemap.xml models
     steps:
       - uses: actions/checkout@v7
         with:
@@ -28,6 +28,9 @@ jobs:
 
       - name: Check content.json is valid
         run: python3 -m json.tool content.json > /dev/null
+
+      - name: Put the text into index.html for search engines
+        run: node prerender.mjs index.html
 
       - name: Copy the site to the server
         env:
@@ -48,4 +51,4 @@ jobs:
           for file in $(find $SITE -type f); do
             curl -fsS --retry 3 --retry-all-errors "https://shubhambind.website/$file" | cmp - "$file"
           done
-          echo "Everything on the live site matches this commit."
+          echo "Everything on the live site matches this deploy."

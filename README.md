@@ -1,7 +1,7 @@
 # Portfolio
 
-The site at [shubhambind.website](https://shubhambind.website). There is no build step: `index.html` draws the page and the
-3D islands from `content.json`.
+The site at [shubhambind.website](https://shubhambind.website). There is nothing to build while you work on it:
+`index.html` draws the page and the 3D islands from `content.json`.
 
 ## Change what it says
 
@@ -38,8 +38,12 @@ because browsers won't load `content.json` that way.
 ## Deploy
 
 Merging or pushing to `main` deploys by itself: `.github/workflows/deploy.yml` copies `index.html`, `content.json`,
-`preview.jpg`, `robots.txt` and `models/` to the web server, then checks that the live site matches. To add another file to
-the site, add it to `SITE` and `paths` there. To deploy again by hand, choose Deploy on the Actions tab, then Run workflow.
+`preview.jpg`, `favicon.svg`, `robots.txt`, `sitemap.xml` and `models/` to the web server, then checks that the live site
+matches. To add another file to the site, add it to `SITE` and `paths` there. To deploy again by hand, choose Deploy on
+the Actions tab, then Run workflow.
+
+Before copying, `prerender.mjs` writes the text from `content.json` into `index.html`, so search engines can read the page
+without running its scripts. Don't commit its output: run `node prerender.mjs index.html some-other-file.html` to look at it.
 
 To undo a deploy, revert the commit on `main`. The key lives in the repository's `production` environment. It belongs to the
 server's `deploy` user and can only write to the site's folder.

@@ -4,10 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shubham Kumar Bind · backend developer</title>
-<meta name="description" content="Backend developer. Go, C++, PostgreSQL and AWS.">
+<meta name="description" content="Shubham Kumar Bind is a backend developer who builds databases, APIs and infrastructure with Go, C++, PostgreSQL and AWS. See the projects and get in touch.">
 <meta name="theme-color" content="#2b2457">
 <link rel="canonical" href="https://shubhambind.website/">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Shubham Kumar Bind">
 <meta property="og:url" content="https://shubhambind.website/">
 <meta property="og:title" content="Shubham Kumar Bind, backend developer">
 <meta property="og:description" content="A little floating world of the things I've built. Go, C++, PostgreSQL and AWS.">
@@ -16,7 +17,42 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A cottage on a floating pixel island, with more islands behind it">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%2317142b' d='M3 1h10v4H3z'/%3E%3Cpath fill='%23c68a62' d='M3 4h10v6H3z'/%3E%3Cpath fill='%2317142b' d='M5 6h2v2H5zM9 6h2v2H9z'/%3E%3Cpath fill='%23c8f060' d='M2 10h12v5H2z'/%3E%3C/svg%3E">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://shubhambind.website/#website",
+      "url": "https://shubhambind.website/",
+      "name": "Shubham Kumar Bind",
+      "alternateName": "Shubham Bind",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": "https://shubhambind.website/#page",
+      "url": "https://shubhambind.website/",
+      "name": "Shubham Kumar Bind, backend developer",
+      "isPartOf": { "@id": "https://shubhambind.website/#website" },
+      "mainEntity": {
+        "@type": "Person",
+        "@id": "https://shubhambind.website/#person",
+        "name": "Shubham Kumar Bind",
+        "alternateName": "Shubham Bind",
+        "url": "https://shubhambind.website/",
+        "jobTitle": "Backend developer",
+        "knowsAbout": ["Go", "C++", "PostgreSQL", "AWS", "Backend development"],
+        "sameAs": [
+          "https://github.com/Versus04",
+          "https://www.linkedin.com/in/shubham-bind-607404248"
+        ]
+      }
+    }
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -126,10 +162,7 @@ footer { font-size: 13px; color: var(--ink-soft); margin-top: 22px; }
 </style>
 </head>
 <body>
-<noscript>
-  <style>#loader, nav { display: none; }</style>
-  <section><div class="card"><h1>Shubham Kumar Bind</h1><p>Backend developer. This page needs JavaScript, but you can still see my work on <a href="https://github.com/Versus04">GitHub</a> or <a href="mailto:shubhambind2004@gmail.com">email me</a>.</p></div></section>
-</noscript>
+<noscript><style>#loader, #copy { display: none; }</style></noscript>
 
 <div id="loader" role="status">loading world…</div>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -146,6 +179,7 @@ footer { font-size: 13px; color: var(--ink-soft); margin-top: 22px; }
   const loader = document.getElementById('loader');
   setTimeout(() => loader.classList.add('done'), 4000);
 
+  // prerender.mjs runs the part from here to "markup ends" too, so it can't use the page or the network
   const esc = text => String(text ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const each = (list, draw) => (list || []).map(draw).join('');
   const tagList = list => `<ul class="tags">${each(list, t => `<li>${esc(t)}</li>`)}</ul>`;
@@ -158,13 +192,13 @@ footer { font-size: 13px; color: var(--ink-soft); margin-top: 22px; }
     return `<li>${item.repo ? `<a href="https://github.com/${esc(user)}/${esc(item.repo)}" target="_blank" rel="noopener">${inside}</a>` : `<div>${inside}</div>`}</li>`;
   };
 
-  function render({ person, projects, more, skills, contact }) {
+  function markup({ person, projects, more, skills, contact }) {
     const work = projects[0]?.id ?? 'more';
     const mail = `mailto:${person.email}`;
-    document.querySelector('nav').innerHTML = each([['home', 'home'], ['work', work], ['skills', 'skills'], ['contact', 'contact']],
+    const nav = each([['home', 'home'], ['work', work], ['skills', 'skills'], ['contact', 'contact']],
       ([name, id]) => `<a href="#${esc(id)}" data-nav="${name}">${name}</a>`);
 
-    document.getElementById('main').innerHTML = card('home', 'home', `
+    const main = card('home', 'home', `
       <p class="kicker">${esc(person.role)}</p>
       <p class="kicker" id="clock" hidden></p>
       <h1>${esc(person.greeting)}</h1>
@@ -202,6 +236,15 @@ footer { font-size: 13px; color: var(--ink-soft); margin-top: 22px; }
         ${each(person.links, l => link('btn', l.url, l.label))}
       </div>
       <footer>© ${new Date().getFullYear()} ${esc(person.name)} · <a href="#home">back to top</a><span id="pushed"></span></footer>`);
+    return { nav, main };
+  }
+  // markup ends
+
+  function render(content) {
+    const { person } = content;
+    const { nav, main } = markup(content);
+    document.querySelector('nav').innerHTML = nav;
+    document.getElementById('main').innerHTML = main;
 
     const copy = document.getElementById('copy');
     copy.addEventListener('click', async () => {
