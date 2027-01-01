@@ -530,6 +530,196 @@ def easel():
     return p, out
 
 
+# ---------------------------------------------------------------- Doze: a house whose windows are the apps, and most of them sleep
+def pane(h, x, y, state, w=1.12, t=1.26):
+    """A window on the front of h, centred on x, y. Its blind, if that moves, is a piece of its own."""
+    raw = state == 'boards'
+    trim = 0xd9c9a4 if state == 'shut' else CREAM
+    box = lambda c, a, b, z, *size, **k: h.box(c, x + a, y + b, z, *size, **k)
+    if state in ('shut', 'boards'):
+        box(0x2a4a63 if raw else 0x86a99c, 0, 0, .05, w, t, .08, bevel=.01, jitter=0)
+    else:
+        box(0xffc869, 0, 0, .05, w, t, .08, mat=WINDOW, bevel=.01, jitter=0)
+    if state == 'shut':
+        for i in range(9):
+            box(0x9dbcae, 0, t / 2 - .07 - i * t / 9, .1, w, t / 9 * .84, .05, bevel=.012, rot=turn(14, 'X'), jitter=.02)
+    dark = 0x6b3f1c
+    if state == 'plant':
+        box(dark, .22, -t / 2 + .16, .11, .3, .3, .05, bevel=.02)
+        for a, b, r in ((-.02, .44, 0), (.14, .42, -32), (.3, .42, 32), (.06, .56, -12), (.24, .58, 14)):
+            box(0x3f6b3c, a + .1, -t / 2 + b, .12, .1, .36, .05, bevel=.02, rot=turn(-r, 'Z'))
+        for i in range(3):
+            box(0xe9dcb4, 0, t / 2 - .07 - i * .13, .13, w, .11, .05, bevel=.012, rot=turn(14, 'X'))
+    if state == 'home':  # somebody is using this one
+        box(dark, -.14, -.36, .11, .56, .5, .05, bevel=.06)
+        box(dark, -.14, .06, .11, .36, .38, .06, bevel=.07)
+        box(dark, -.3, .2, .11, .2, .2, .05, bevel=.06)
+        box(dark, .22, -.3, .115, .2, .18, .05, bevel=.02)
+    for s in (-1, 1):
+        box(trim, s * (w / 2 + .06), 0, .13, .13, t + .1, .24, bevel=.025)
+    box(trim, 0, t / 2 + .1, .15, w + .4, .17, .32, bevel=.035)
+    box(trim, 0, -t / 2 - .08, .2, w + .44, .15, .44, bevel=.035)
+    for a in (-.42, .42):
+        box(trim, a, -t / 2 - .2, .12, .13, .14, .2, bevel=.025)
+    box(trim, 0, 0, .2, .07, t, .05, bevel=.012)
+    box(trim, 0, 0, .2, w, .07, .05, bevel=.012)
+    if raw:
+        for a, c in ((24, 0xb07a4c), (-21, 0xc08a58)):
+            box(c, 0, .02, .3 + (a < 0) * .07, w + .5, .25, .08, bevel=.02, rot=turn(a, 'Z'))
+            for s in (-1, 1):
+                q = turn(a, 'Z') @ Vector((s * (w / 2 + .12), 0, 0))
+                box(INK, q.x, .02 + q.y, .35 + (a < 0) * .07, .07, .07, .03, bevel=.01)
+
+
+def house():
+    p = Part()
+    loam = [(0x8d6a5c, 0x815f53, 0x997567), (0x6f5560, 0x644c58, 0x7b606b), (0x57496a, 0x4d405f, 0x625475), (0x443a5e, 0x3b3253, 0x4d4369)]
+    LAVENDER = (0xa98be0, 0x9476d4, 0xbda4ec)
+    terrain(p, seed=47, avoid=near((-1.6, -.9, 2.1), (1.2, -.9, 2.1), (2.2, -.6, 1.6), (.2, 1.6, 1.1), (.3, 2.9, 1.1), (-2.5, 2.3, 1.5), (3.4, 2.5, .8)),
+            grass=(0xb5c07a, 0xaab66f, 0xc0ca88, 0xa2af68), tuft=(0x8fa257, 0xd2da9d), flowers=(0xffffff, 0xffd35c, *LAVENDER), rocks=loam, cover=130)
+
+    q = At(p, -.15, 0, -1.25, 0, .86)
+    X, Z, W, D, H = 0, 0, 5.9, 2.6, 3.95
+    TEALS = (0x2c6b64, 0x28635d, 0x30736b)
+    q.box(0x8b859a, X, .12, Z, W + .2, .26, D + .2, bevel=.05)
+    rows = 15
+    h = (H - .25) / rows
+    for i in range(rows):  # boards, each leaning a little over the one below
+        q.box(TEALS[i % 3], X, .25 + (i + .5) * h, Z, W, h * 1.04, D, bevel=.03, jitter=.03)
+        q.box(0x1f504b, X, .25 + (i + 1) * h, Z + D / 2 + .005, W, .03, .03, bevel=.008, jitter=0)
+    for s in (-1, 1):
+        q.box(CREAM, X + s * (W / 2 - .03), H / 2 + .12, Z + D / 2 - .03, .2, H - .25, .2, bevel=.03)
+    q.box(CREAM, X + W / 2 - .03, H / 2 + .12, Z - D / 2 + .1, .2, H - .25, .2, bevel=.03)
+
+    f = At(q, X, 0, Z + D / 2)  # the front
+    pane(f, -1.82, 2.95, 'plant')
+    pane(f, 0, 2.95, 'blind')
+    pane(f, 1.82, 2.95, 'blind')
+    pane(f, -1.82, 1.18, 'boards')
+    pane(f, 1.82, 1.18, 'home')
+    side = At(q, X + W / 2, 0, Z, 90)
+    pane(side, 0, 2.95, 'shut')
+    pane(side, 0, 1.18, 'shut')
+    # the door, with a light over it
+    f.box(CREAM, 0, .98, .06, 1.2, 1.8, .16, bevel=.03)
+    f.box(0xe08a4a, 0, .95, .13, .92, 1.62, .1, bevel=.03)
+    for y in (.62, 1.28):
+        for a in (-.2, .2):
+            f.box(0xc87438, a, y, .185, .28, .48, .04, bevel=.015)
+    f.box(AMBER, .34, .92, .22, .09, .09, .08, bevel=.02)
+    f.box(CREAM, 0, 1.98, .2, 1.5, .16, .5, bevel=.04)
+    f.box(NAVY, 0, 1.84, .3, .2, .08, .2, bevel=.02)
+    f.box(0xffd873, 0, 1.74, .3, .15, .14, .15, mat=BULB, bevel=.04)
+    for i, (w, d) in enumerate(((1.7, .85), (1.35, .5))):
+        f.box(STONE[i], 0, .09 + i * .13, d / 2 + .05, w, .16, d, bevel=.04)
+
+    # the server's memory runs along the cornice: what the system uses, what apps use, what is free
+    q.box(CREAM, X, H + .17, Z + .03, W + .34, .44, D + .34, bevel=.05, jitter=0)
+    n = 15
+    for i in range(n):
+        c = 0x3f736c if i < 4 else 0xf0a526 if i < 7 else 0xcfc09a
+        f.box(c, (i - (n - 1) / 2) * .36, H + .17, .2, .27, .2, .06, bevel=.02, jitter=.02)
+
+    # roof: rows of round shingles up to the ridge, and a gable at each end
+    y0, run, rise = H + .47, D / 2 + .22, 1.4
+    slope = math.atan2(rise, run)
+    tilt = turn(math.degrees(slope), 'X')
+    length = math.hypot(run, rise)
+    SLATES = (0x46617a, 0x3f5970, 0x4e6b85, 0x3a5269)
+    for i in range(6):
+        t = (i + .5) / 6
+        q.box(0x33485e, X, y0 + rise * t - .05, Z + run * (1 - t), W + .5, .1, length / 6 + .06, bevel=.02, rot=tilt)
+        m = 16
+        for k in range(m + 1):
+            x = X + (k - m / 2 + (i % 2) * .5) * (W + .44) / m
+            if abs(x - X) > (W + .5) / 2:
+                continue
+            at = Vector((x, y0 + rise * t + .03, Z + run * (1 - t) + .02))
+            q.box(pick(*SLATES), *at, .365, .07, length / 6 + .03, bevel=.025, rot=tilt)
+            low = at + tilt @ Vector((0, .012, length / 12 + .03))
+            q.box(pick(*SLATES), *low, .24, .07, .14, bevel=.03, rot=tilt)
+    top = y0 + rise
+    q.box(0x2e4256, X, top + .04, Z, W + .56, .2, .34, bevel=.05)
+    for i in range(6):  # gable on the right, which is in view
+        t = (i + .5) / 6
+        q.box(TEALS[i % 3], X + W / 2 - .2, y0 + rise * t - .1, Z, .4, rise / 6 + .01, max(.2, 2 * (run - .02) * (1 - t) - .12), bevel=.02, jitter=.03)
+    g = At(q, X + W / 2 + .01, 0, Z, 90)
+    g.drum(CREAM, 0, y0 + .52, .02, .34, .08, n=20, rot=FLAT, bevel=.02)
+    g.drum(0xffc869, 0, y0 + .52, .05, .24, .08, n=20, rot=FLAT, bevel=.02, mat=WINDOW)
+    g.box(CREAM, 0, y0 + .52, .1, .05, .5, .04, bevel=.01)
+    g.box(CREAM, 0, y0 + .52, .1, .5, .05, .04, bevel=.01)
+
+    # chimney
+    cx, cz = X + 1.75, Z + .25
+    for r in range(6):
+        for a in (-1, 0, 1):
+            off = .1 if r % 2 else 0
+            q.box(pick(0xb5553f, 0xa84b38, 0xc2634a), cx + a * .26 + off - .05, top - .62 + r * .24, cz, .25, .22, .66, bevel=.025)
+    q.box(0x8f3f30, cx, top + .84, cz, 1.0, .16, .86, bevel=.04)
+    q.box(INK, cx, top + .93, cz, .5, .06, .4, bevel=.02)
+
+    # the cat sleeps on the ridge
+    c = At(q, X - 1.15, top + .13, Z + .02, 0, 1.25)
+    FUR, STRIPE, PALE = 0xe79a4b, 0xc9742e, 0xf9dfb4
+    c.box(FUR, -.05, .22, 0, 1.0, .42, .58, bevel=.17, cell=.2, jitter=0)
+    c.box(FUR, -.14, .4, -.01, .72, .24, .48, bevel=.12, cell=.2, jitter=0)
+    for a in (-.36, -.16, .04):
+        c.box(STRIPE, a, .505, -.01, .08, .05, .36, bevel=.02)
+        c.box(STRIPE, a, .33, .275, .08, .2, .05, bevel=.02)
+    c.box(FUR, .5, .25, .16, .54, .44, .46, bevel=.13, cell=.2, jitter=0)
+    c.box(PALE, .5, .13, .385, .26, .15, .07, bevel=.035, jitter=0)
+    c.box(0xd9705c, .5, .2, .415, .07, .05, .04, bevel=.012)
+    c.box(STRIPE, .5, .44, .3, .06, .07, .14, bevel=.02)
+    for s in (-1, 1):
+        c.box(FUR, .5 + s * .17, .5, .14, .16, .2, .11, bevel=.045, rot=turn(s * -14, 'Z'))
+        c.box(0xe08a72, .5 + s * .17, .49, .19, .08, .11, .04, bevel=.02, rot=turn(s * -14, 'Z'))
+        c.box(INK, .5 + s * .14, .27, .392, .13, .035, .02, bevel=.008, jitter=0)  # closed eyes
+    c.box(FUR, -.5, .06, .26, .16, .16, .3, bevel=.05)  # its tail hangs over the edge
+    c.box(FUR, -.5, -.2, .46, .15, .5, .14, bevel=.05, rot=turn(-38, 'X'))
+    c.box(STRIPE, -.5, -.44, .66, .15, .18, .14, bevel=.05, rot=turn(-38, 'X'))
+
+    # new versions wait beside the house
+    container(p, -2.55, .05, 2.15, 0x5f9bd6, 0x3f78b0, w=1.6, d=.8, h=.74, deg=16)
+    container(p, -2.42, .83, 2.1, LIMEC, 0x94b93c, w=1.6, d=.8, h=.74, deg=7)
+    # a bell on a post: one visit wakes an app
+    b = At(p, 3.45, 0, 2.55, -14)
+    b.box(STONE[1], 0, .08, 0, .5, .16, .5, bevel=.04)
+    b.box(BARK, 0, .95, 0, .15, 1.8, .15, bevel=.03)
+    b.box(BARK, -.3, 1.78, 0, .78, .13, .14, bevel=.03)
+    b.box(BARK, -.17, 1.56, 0, .09, .4, .09, bevel=.02, rot=turn(-45, 'Z'))
+    b.drum(0xe8ae48, -.52, 1.52, 0, .1, .18, n=12, bevel=.03)
+    b.drum(0xf0bd5c, -.52, 1.36, 0, .17, .2, n=16, bevel=.03)
+    b.drum(0xe8ae48, -.52, 1.23, 0, .24, .08, n=16, bevel=.02)
+    b.box(0xfbf6ec, -.52, .98, 0, .035, .46, .035, bevel=.01)
+    b.box(LIMEC, -.52, .7, 0, .17, .17, .17, mat=LIME, bevel=.05)
+
+    for x, z in ((-3.45, .75), (-3.1, .95), (-3.5, 1.25), (3.35, .35), (3.5, .8), (3.15, .75), (1.55, 3.4), (1.95, 3.5), (1.9, 3.1), (-1.05, 3.45), (-1.4, 3.3), (-1.7, 3.5), (3.5, -.9), (3.2, -.4), (1.15, .62), (1.5, .6), (1.85, .62), (-3.6, 3.1), (-3.3, 3.4)):  # lavender, for sleep
+        for _ in range(4):
+            a, d, k = rng.uniform(-.14, .14), rng.uniform(-.14, .14), rng.uniform(.34, .52)
+            R = turn(rng.uniform(-12, 12), 'Z')
+            p.box(0x7c9460, x + a, k / 2, z + d, .045, k, .045, bevel=.01, rot=R)
+            for j in range(3):
+                p.box(pick(*LAVENDER), x + a, k + j * .09, z + d, .12 - j * .02, .1, .12 - j * .02, bevel=.025)
+    night = (0x3d5a86, 0x496a98, 0x587cab, 0x6d92bd)
+    tree(p, 3.35, -2.3, 1.05, leaves=night)
+    tree(p, -3.55, -1.2, .6, leaves=night)
+    path(p, ((.1, 1.45, .6), (.35, 2.1, .75), (.15, 2.75, .6), (.5, 3.35, .8)), colors=(0xe4dac2, 0xd8cdb3, 0xeee5d0))
+
+    out = {}
+    for i in (0, 1):  # two blinds, hung from the top; the page lowers them while nobody visits
+        d = Part()
+        t, rows = 1.26, 10
+        for j in range(rows):
+            d.box(0xe9dcb4, 0, -(j + .5) * t / rows, 0, 1.12, t / rows * .9, .05, bevel=.012, rot=turn(12, 'X'), jitter=.02)
+        d.box(0xc9a05c, 0, -t + .03, .01, 1.12, .07, .07, bevel=.02)
+        out[f'blind{i}'] = d
+    for i, c in enumerate((0xfbf6ec, 0xd9ccff, 0xb9a2f0)):  # what the cat has to say
+        d = Part()
+        pixels(d, ['####', '  # ', ' #  ', '####'], {'#': c}, 0, 0, 0, .16, .15)
+        out[f'zzz{i}'] = d
+    return p, out
+
+
 # ---------------------------------------------------------------- SentinelDB: a guarded tower of storage
 def database():
     p = Part()
@@ -928,7 +1118,7 @@ def mailbox():
     return p, out
 
 
-SCENES = dict(computer=computer, camera=camera, huts=huts, easel=easel, database=database, table=table, stall=stall, crates=crates, mailbox=mailbox)
+SCENES = dict(house=house, computer=computer, camera=camera, huts=huts, easel=easel, database=database, table=table, stall=stall, crates=crates, mailbox=mailbox)
 
 if __name__ == '__main__':
     name = sys.argv[sys.argv.index('--') + 1]

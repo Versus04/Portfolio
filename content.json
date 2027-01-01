@@ -22,6 +22,20 @@
   },
   "projects": [
     {
+      "id": "doze",
+      "name": "Doze",
+      "when": "Dec 2026 to now",
+      "text": "Runs web apps in containers on one small server. Apps nobody visits go to sleep to free their memory, and the next visitor wakes them. New versions take over without dropping a request, and one that crashes is rolled back. The link opens a demo with made-up apps.",
+      "stat": {
+        "value": "0",
+        "label": "failed requests out of 426,312 in 60 test deploys"
+      },
+      "tags": ["Go", "Docker", "SQLite", "Caddy"],
+      "url": "https://doze.shubhambind.website",
+      "scene": "house",
+      "says": "shh, they're asleep"
+    },
+    {
       "id": "tandem",
       "name": "Tandem",
       "when": "Dec 2026 to now",

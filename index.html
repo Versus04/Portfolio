@@ -366,6 +366,7 @@ const models = new URLSearchParams(location.search).has('plain') ? null
 
 // How each Blender island is used: where the traveller stands, where its lamp hangs at night, soft halos
 // [color, x, y, z, size, strength], and the pieces that move: at [x, y, z], bobbing unless they spin.
+// A blind "sleeps" [seconds, offset]: a visit pulls it up, then it comes down again.
 const WARM = 0xffa040, GREEN = 0xb4e63c, SKY = 0x3fc4f5;
 const dressed = {
   cottage: {
@@ -397,6 +398,15 @@ const dressed = {
     moves: {
       record: { at: [2.3, 1.14, 0.2], spin: -1.6 }, brush: { at: [-0.13, 2.25, -0.95] },
       note0: { at: [2, 3.95, 0.4] }, note1: { at: [2.8, 4.6, 0.1] }, note2: { at: [1.75, 5.1, -0.2] },
+    },
+  },
+  house: {
+    spot: [0.45, 3.05], lamp: [0.4, 2.3, 2.6],
+    halos: [[WARM, -1.72, 2.5, 0.1, 2.3, 0.45], [WARM, -0.15, 2.5, 0.1, 2.3, 0.35], [WARM, 1.42, 2.5, 0.1, 2.3, 0.35], [WARM, 1.42, 1, 0.1, 2.3, 0.5],
+      [WARM, -0.15, 1.5, 0.25, 1.5, 0.8], [GREEN, 2.95, 0.6, 2.65, 1, 0.55]],
+    moves: {
+      blind0: { at: [-0.15, 3.08, -0.02], size: 0.86, sleeps: [16, 0.1] }, blind1: { at: [1.415, 3.08, -0.02], size: 0.86, sleeps: [23, 0.55] },
+      zzz0: { at: [-1.15, 5.3, -0.9], turn: 0.4, size: 0.5 }, zzz1: { at: [-1.7, 5.85, -0.9], turn: 0.4, size: 0.75 }, zzz2: { at: [-2.45, 6.55, -0.9], turn: 0.4 },
     },
   },
   database: {
@@ -466,6 +476,7 @@ function box(parent, color, x, y, z, w, h, d, glow) {
 
 const spinners = [];
 const floaters = [];
+const blinds = [];
 
 function island(x, y, z) {
   const g = new THREE.Group();
@@ -602,6 +613,23 @@ const scenes = {
       tree(g, 2.9, -2.7);
     },
   },
+  // a house whose windows are apps: some lit, some asleep
+  house: {
+    spot: [0.45, 3],
+    build(g) {
+      box(g, 0x2c6b64, -0.15, 1.7, -1.25, 5, 3.4, 2.2);
+      box(g, 0xf6ecd8, -0.15, 3.6, -1.25, 5.3, 0.35, 2.5);
+      box(g, 0x46617a, -0.15, 4, -1.25, 5.4, 0.5, 2.4);
+      box(g, 0x46617a, -0.15, 4.5, -1.25, 5.4, 0.5, 1.4);
+      box(g, 0xb5553f, 1.4, 5, -1.1, 0.7, 0.9, 0.6);
+      [[-1.7, 2.5, 1], [-0.15, 2.5, 0], [1.4, 2.5, 1], [-1.7, 1, 0], [1.4, 1, 1]].forEach(([x, y, awake]) => {
+        box(g, 0xf6ecd8, x, y, -0.13, 1.15, 1.25, 0.1);
+        box(g, awake ? 0xffc869 : 0x86a99c, x, y, -0.07, 0.95, 1.05, 0.1, !!awake);
+      });
+      box(g, 0xe08a4a, -0.15, 0.8, -0.1, 0.8, 1.4, 0.1);
+      tree(g, 3.2, -2.3, 1.2);
+    },
+  },
   // stacked database disks behind a low wall
   database: {
     spot: [-2.8, 1.6],
@@ -727,13 +755,14 @@ async function dress(g, name, i) {
     try {
       const model = await models.open(name);
       g.add(model.part('island'));
-      for (const [part, { at, spin, turn = 0, size = 1 }] of Object.entries(moves)) {
+      for (const [part, { at, spin, sleeps, turn = 0, size = 1 }] of Object.entries(moves)) {
         const obj = model.part(part);
         obj.position.set(...at);
         obj.rotation.y = turn;
         obj.scale.setScalar(size);
         g.add(obj);
         if (spin) spinners.push({ obj, speed: spin });
+        else if (sleeps) blinds.push({ obj, size, every: sleeps[0], offset: sleeps[1] });
         else floaters.push({ obj, y: at[1], phase: at[1] * 2.6 });
       }
     } catch (error) {
@@ -1090,6 +1119,11 @@ renderer.setAnimationLoop(now => {
 
   floaters.forEach(f => f.obj.position.y = f.y + Math.sin(time * 1.2 + f.phase) * 0.18);
   spinners.forEach(s => s.obj.rotation.y = time * s.speed);
+  blinds.forEach(b => {
+    const k = (time / b.every + b.offset) % 1;
+    const { smoothstep } = THREE.MathUtils;
+    b.obj.scale.y = b.size * (1 - 0.88 * (smoothstep(k, 0, 0.04) - smoothstep(k, 0.3, 0.8)));
+  });
   packets.forEach(p => {
     p.curve.getPoint((time * 0.12 + p.offset) % 1, p.obj.position);
     // they shrink away at the shore, and where the traveller is in the way
